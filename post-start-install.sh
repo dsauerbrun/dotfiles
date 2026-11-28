@@ -1,6 +1,22 @@
 #! /bin/bash
 set -x
 
+# Pull the latest dotfiles on every start so AGENTS.md and skills pushed from another
+# machine arrive here. If the pull brings in changes, rerun the updated copy of this
+# script once, since bash keeps executing the version it already opened. A failed pull
+# (offline, diverged history, conflicting local edits) only warns.
+dotfiles_dir="$(dirname "$(readlink -f "$0")")"
+if [ -z "${DOTFILES_PULLED:-}" ]; then
+  before="$(git -C "$dotfiles_dir" rev-parse HEAD)"
+  if GIT_TERMINAL_PROMPT=0 timeout 60 git -C "$dotfiles_dir" pull --ff-only --quiet; then
+    if [ "$(git -C "$dotfiles_dir" rev-parse HEAD)" != "$before" ]; then
+      DOTFILES_PULLED=1 exec "$dotfiles_dir/post-start-install.sh" "$@"
+    fi
+  else
+    echo "WARNING: could not pull $dotfiles_dir; using the local copy" >&2
+  fi
+fi
+
 # Based on https://github.com/VantaInc/obsidian/blob/main/.devcontainer/bin/default-post-install-efs-hook#L21
 # The linking below has diverged from it on purpose: it leaves existing links
 # alone and merges instead of deleting (see link_to_efs).
