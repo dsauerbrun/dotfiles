@@ -1,5 +1,10 @@
 export PATH="$HOME/.opencode/bin:$PATH"
 
+# Ona writes most secrets only to this file, which bash sources from .bashrc and
+# /etc/profile but zsh never reads. Agents started from zsh (pi, Codex, Claude)
+# pass this environment to their MCP servers.
+[ -f /etc/profile.d/ona-secrets.sh ] && . /etc/profile.d/ona-secrets.sh
+
 export ZSH="${HOME}/.oh-my-zsh"
 
 # theme
