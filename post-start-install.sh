@@ -74,7 +74,7 @@ link_to_efs() {
 
 # You can safely customize this list.
 for segment in AGENTS.md .claude .claude.json .config/gh .codex .cursor .cursor-server \
-  .pi/agent/sessions .pi/agent/auth.json .pi/agent/mcp-auth.json .pi/agent/trust.json .pi/agent/settings.json; do
+  .pi/agent/sessions .pi/agent/auth.json .pi/agent/mcp.json .pi/agent/mcp-auth.json .pi/agent/trust.json .pi/agent/settings.json; do
   link_to_efs "$segment"
 done
 
