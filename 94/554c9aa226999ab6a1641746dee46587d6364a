@@ -1,0 +1,19 @@
+post-start-install.sh
+  s_3d234bb97d7e20::t_5dfa4bfc79b0dc 77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "94554c9aa226999ab6a1641746dee46587d6364a",
+  "prompts": {},
+  "sessions": {
+    "s_3d234bb97d7e20": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_3d234bb97d7e20",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <dsauerbrun@gmail.com>"
+    }
+  }
+}
