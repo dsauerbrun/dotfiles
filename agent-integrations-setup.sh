@@ -108,7 +108,8 @@ setup_claude() {
   done
 
   # Pre-approve the obsidian project servers so Claude doesn't prompt on each new
-  # environment; the approval is stored in ~/.claude.json on EFS. Guru is deprecated.
+  # environment; the approval is stored in ~/.claude.json on EFS. Guru is deprecated and
+  # context7 is not wanted.
   python3 - "$cfg" <<'EOF'
 import json, sys
 path = sys.argv[1]
@@ -117,11 +118,12 @@ project = data.setdefault("projects", {}).setdefault("/workspaces/obsidian", {})
 enabled = project.setdefault("enabledMcpjsonServers", [])
 disabled = project.setdefault("disabledMcpjsonServers", [])
 changed = False
-for name in ["ESLint", "context7", "datetime", "chrome-devtools"]:
+for name in ["ESLint", "datetime", "chrome-devtools"]:
     if name not in enabled and name not in disabled:
         enabled.append(name); changed = True
-if "guru" not in enabled and "guru" not in disabled:
-    disabled.append("guru"); changed = True
+for name in ["guru", "context7"]:
+    if name not in enabled and name not in disabled:
+        disabled.append(name); changed = True
 if changed:
     # Write in place: ~/.claude.json is a symlink to EFS and must stay one.
     with open(path, "r+") as f:
