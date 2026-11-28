@@ -11,7 +11,7 @@ anything on GitHub, Slack, or Google. The only thing this skill writes is my
 check-in doc (see **Check-in doc**).
 
 This skill is shared by Claude Code, Codex, pi, and OpenCode (canonical copy:
-`~/dotfiles/skills/check-in`). Tool names differ per agent, so each section
+`~/dotfiles/ai-tooling/skills/check-in`). Tool names differ per agent, so each section
 names the *capability* needed and the backends to try in order. Use whichever
 the current agent has; if a tool is deferred or lazily loaded, load it first.
 
@@ -31,7 +31,7 @@ for v in SLACK_USER_ID WORK_GITHUB_REPO IGNORED_REVIEW_TEAMS GLEAN_MCP_URL CHECK
 
 Substitute the printed values wherever this file writes `$NAME` below, because
 shell state doesn't carry between calls. If a value is empty, say which one
-and point to `~/dotfiles/skills/README.md`. Then continue with the checks that
+and point to `~/dotfiles/ai-tooling/skills/README.md`. Then continue with the checks that
 don't need it.
 
 - `$GITHUB_LOGIN`: my GitHub login.
@@ -66,7 +66,7 @@ under **Sources not checked** with the setup hint from the end of this file.
 Run the saved query (every open PR I authored, with review state and threads):
 
 ```bash
-SKILL_DIR=$HOME/dotfiles/skills/check-in
+SKILL_DIR=$HOME/dotfiles/ai-tooling/skills/check-in
 me=$(gh api user --jq .login)
 gh api graphql -F query=@$SKILL_DIR/my-open-prs.graphql | jq --arg me "$me" '[.data.search.nodes[] | {repo: .repository.nameWithOwner, number, title, url, isDraft, reviewDecision, updatedAt,
  requested: [.reviewRequests.nodes[].requestedReviewer | (.login // .slug)],
@@ -96,7 +96,7 @@ Classify:
 Also list **reviews I owe**, in one short section:
 
 ```bash
-SKILL_DIR=$HOME/dotfiles/skills/check-in
+SKILL_DIR=$HOME/dotfiles/ai-tooling/skills/check-in
 me=$(gh api user --jq .login)
 gh api graphql -F query=@$SKILL_DIR/reviews-i-owe.graphql -f me="$me" \
   -f q="is:pr is:open -is:draft review-requested:$me" \

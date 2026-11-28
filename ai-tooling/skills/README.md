@@ -17,7 +17,7 @@ directory:
 - `~/.codex/skills/<name>` (Codex)
 - `~/.pi/agent/skills/<name>` (pi)
 
-To add a skill, create `skills/<name>/SKILL.md` and rerun
+To add a skill, create `ai-tooling/skills/<name>/SKILL.md` and rerun
 `post-start-install.sh`, or restart the environment.
 
 ## Configuration
@@ -37,7 +37,7 @@ read. Ona then writes it into every new environment, so it survives losing
 the EFS volume or the machine:
 
 ```sh
-cp skills/agent-skills.env.example /tmp/agent-skills.env   # then fill in the values
+cp ai-tooling/skills/agent-skills.env.example /tmp/agent-skills.env   # then fill in the values
 ona user secret create --name AGENT_SKILLS_ENV \
   --value-from-file /tmp/agent-skills.env \
   --file-path "$HOME/.config/agent-skills.env"
@@ -52,7 +52,7 @@ file until they restart.
 
 ```sh
 mkdir -p ~/.config
-cp skills/agent-skills.env.example ~/.config/agent-skills.env   # then fill in the values
+cp ai-tooling/skills/agent-skills.env.example ~/.config/agent-skills.env   # then fill in the values
 ```
 
 This only lasts as long as the machine's home directory.

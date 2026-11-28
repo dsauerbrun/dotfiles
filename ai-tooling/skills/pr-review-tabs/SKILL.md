@@ -22,7 +22,7 @@ for v in WORK_GITHUB_REPO WORK_REPO_DIR REVIEW_TEAM; do echo "$v=$(printenv "$v"
 
 Substitute the printed values below, because shell state doesn't carry between
 calls. If one is empty, ask me for it, and point to
-`~/dotfiles/skills/README.md`.
+`~/dotfiles/ai-tooling/skills/README.md`.
 
 Defaults (override from the arguments or the request):
 

@@ -74,22 +74,32 @@ link_to_efs() {
 
 # You can safely customize this list.
 # .config/pup holds Datadog pup OAuth tokens; .netrc holds Statsig siggy API keys.
-for segment in AGENTS.md .claude .claude.json .config/gh .config/pup .netrc .codex .cursor .cursor-server \
+for segment in .claude .claude.json .config/gh .config/pup .netrc .codex .cursor .cursor-server \
   .pi/agent/sessions .pi/agent/auth.json .pi/agent/mcp.json .pi/agent/mcp-auth.json .pi/agent/trust.json .pi/agent/settings.json; do
   link_to_efs "$segment"
 done
 
-# OpenCode reads global instructions from ~/.config/opencode/AGENTS.md, so point it
-# at the AGENTS.md above and keep a single real file. Deliberately outside the loop:
-# syncing .config/opencode wholesale would export per-machine state, including the
-# 0600 service credential in service.json, to every host on the NFS share.
+ai_tooling="$(dirname "$(readlink -f "$0")")/ai-tooling"
+
+# Global agent instructions live in dotfiles so they survive losing EFS. ~/AGENTS.md
+# is the per-machine pointer every agent path resolves through. The Claude and Codex
+# links sit on the shared EFS volume, so they use the absolute home path rather than
+# ../AGENTS.md, which would resolve inside /efs-mount.
+ln -sfn "$ai_tooling/AGENTS.md" "$HOME/AGENTS.md"
+ln -sfn "$HOME/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+ln -sfn "$HOME/AGENTS.md" "$HOME/.codex/AGENTS.md"
+
+# OpenCode reads global instructions from ~/.config/opencode/AGENTS.md. Deliberately
+# not an EFS link: syncing .config/opencode wholesale would export per-machine state,
+# including the 0600 service credential in service.json, to every host on the NFS share.
 mkdir -p "$HOME/.config/opencode"
 ln -sfn ../../AGENTS.md "$HOME/.config/opencode/AGENTS.md"
 
-# Personal agent-neutral skills live once in dotfiles/skills and are linked into each
-# agent's user skills directory. OpenCode needs no link: it already reads ~/.claude/skills.
+# Personal agent-neutral skills live once in dotfiles/ai-tooling/skills and are linked
+# into each agent's user skills directory. OpenCode needs no link: it already reads
+# ~/.claude/skills.
 mkdir -p "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.pi/agent/skills"
-for skill in "$(dirname "$(readlink -f "$0")")"/skills/*/; do
+for skill in "$ai_tooling"/skills/*/; do
   [ -d "$skill" ] || continue
   name="$(basename "$skill")"
   for dir in "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.pi/agent/skills"; do
