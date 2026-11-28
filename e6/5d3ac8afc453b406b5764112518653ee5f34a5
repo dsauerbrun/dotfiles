@@ -1,0 +1,19 @@
+pi-setup.sh
+  s_65cc62b3b4bee9::t_23eb2f4f8957a2 4,14-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "e65d3ac8afc453b406b5764112518653ee5f34a5",
+  "prompts": {},
+  "sessions": {
+    "s_65cc62b3b4bee9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_65cc62b3b4bee9",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
