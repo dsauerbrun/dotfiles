@@ -73,7 +73,8 @@ link_to_efs() {
 }
 
 # You can safely customize this list.
-for segment in AGENTS.md .claude .claude.json .config/gh .codex .cursor .cursor-server; do
+for segment in AGENTS.md .claude .claude.json .config/gh .codex .cursor .cursor-server \
+  .pi/agent/sessions .pi/agent/auth.json .pi/agent/mcp-auth.json .pi/agent/trust.json; do
   link_to_efs "$segment"
 done
 
@@ -99,5 +100,6 @@ done
 workspace="${VANTA_WORKSPACE_DIR:-/workspaces/obsidian}"
 python3 "$(dirname "$(readlink -f "$0")")/generate-opencode-mcp.py" "$workspace"
 
+"$(dirname "$(readlink -f "$0")")/pi-setup.sh" || echo "WARNING: pi setup failed" >&2
 "$(dirname "$(readlink -f "$0")")/rexurrect/setup.sh" || echo "WARNING: rexurrect setup failed" >&2
 "$(dirname "$(readlink -f "$0")")/rex-setup.sh"

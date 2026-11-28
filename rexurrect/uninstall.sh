@@ -17,6 +17,7 @@ if [ -f "$INIT_LUA" ]; then
 fi
 python3 -I "$here/agent-hooks.py" remove - - -
 rm -f "$HOME/.cargo/bin/rexurrect" "$HOME/.zsh/rexurrect.plugin.zsh" \
-  "$HOME/.config/opencode/plugins/rexurrect.js"
+  "$HOME/.config/opencode/plugins/rexurrect.js" \
+  "$HOME/.pi/agent/extensions/rexurrect.ts"
 rm -rf "$HOME/.config/rexurrect"
 echo "rexurrect: removed; snapshots remain in ~/.local/state/rexurrect"

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install rexurrect and wire it in: auto-restore when the Rex server starts,
-# autosave every minute, and resume for Claude Code, Codex and OpenCode.
+# autosave every minute, and resume for Claude Code, Codex, OpenCode and pi.
 # Idempotent; run before the Rex server starts so init.lua is in place.
 # Undo with uninstall.sh.
 set -euo pipefail
@@ -59,6 +59,7 @@ install_autosave() {
 install_binary
 install -D -m 0644 "$here/config.toml" "$CONFIG"
 install -D -m 0644 "$here/opencode-plugin.js" "$HOME/.config/opencode/plugins/rexurrect.js"
+install -D -m 0644 "$here/pi-extension.ts" "$HOME/.pi/agent/extensions/rexurrect.ts"
 install_auto_restore
 install_autosave
 python3 -I "$here/agent-hooks.py" add "$BIN" "$STATE_DIR" "$CONFIG"
