@@ -5,6 +5,14 @@ export PATH="$HOME/.opencode/bin:$PATH"
 # pass this environment to their MCP servers.
 [ -f /etc/profile.d/ona-secrets.sh ] && . /etc/profile.d/ona-secrets.sh
 
+# gws (Google Workspace CLI): keep the credential encryption key in ~/.config/gws
+# (on EFS) instead of an OS keyring that doesn't survive the machine. The project ID
+# comes from the OAuth client file so the work value stays out of this public repo.
+export GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file
+if [ -r ~/.config/gws/client_secret.json ] && (( $+commands[jq] )); then
+  export GOOGLE_WORKSPACE_PROJECT_ID=$(jq -r '.installed.project_id // empty' ~/.config/gws/client_secret.json)
+fi
+
 export ZSH="${HOME}/.oh-my-zsh"
 
 # theme

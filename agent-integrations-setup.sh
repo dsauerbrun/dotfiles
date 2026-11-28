@@ -185,7 +185,20 @@ setup_siggy() {
   siggy config -k "$STATSIG_CLIENT_API_KEY" -c "$STATSIG_CONSOLE_API_KEY" >/dev/null
 }
 
+# Google Workspace CLI from the Guru card "CLI Tools for Agents"
+# (https://app.getguru.com/card/iGokqkBT): how agents edit Google Docs. Its OAuth client
+# (~/.config/gws/client_secret.json) and credentials live on EFS, and .zshrc selects the
+# file keyring backend so the credential key does too. The npm package fetches the binary
+# on first run, so run it once here rather than inside an agent's sandbox.
+setup_gws() {
+  command -v gws >/dev/null || npm install -g --ignore-scripts @googleworkspace/cli@0.22.5 || return
+  gws --version >/dev/null
+  [ -f "$HOME/.config/gws/client_secret.json" ] ||
+    echo "gws: ~/.config/gws/client_secret.json missing; copy it from the Guru card" >&2
+}
+
 setup_siggy
+setup_gws
 
 setup_pi
 setup_claude

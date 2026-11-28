@@ -89,8 +89,9 @@ link_to_efs() {
 }
 
 # You can safely customize this list.
-# .config/pup holds Datadog pup OAuth tokens.
-for segment in .claude .claude.json .config/gh .config/pup .codex .cursor .cursor-server \
+# .config/pup holds Datadog pup OAuth tokens. .config/gws holds the Google Workspace CLI's
+# OAuth client, encrypted credentials, and (with the file keyring backend) their key.
+for segment in .claude .claude.json .config/gh .config/pup .config/gws .codex .cursor .cursor-server \
   .pi/agent/sessions .pi/agent/auth.json .pi/agent/mcp.json .pi/agent/mcp-auth.json .pi/agent/trust.json .pi/agent/settings.json; do
   link_to_efs "$segment"
 done
