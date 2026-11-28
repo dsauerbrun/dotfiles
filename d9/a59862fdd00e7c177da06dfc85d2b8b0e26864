@@ -1,0 +1,21 @@
+agent-integrations-setup.sh
+  s_9d7cf6c2630de0::t_0ebf1925a9cc78 12-14,25-27,69,134-135,159-172
+post-start-install.sh
+  s_9d7cf6c2630de0::t_e97417c085ffc7 61,92-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "d9a59862fdd00e7c177da06dfc85d2b8b0e26864",
+  "prompts": {},
+  "sessions": {
+    "s_9d7cf6c2630de0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_9d7cf6c2630de0",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
