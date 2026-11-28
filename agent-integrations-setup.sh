@@ -42,6 +42,18 @@ STDIO_SERVERS=(
 
 # Environment each server needs, as KEY=VALUE. ${NAME} values are read from the
 # environment at server start (Ona secrets), never written to config files.
+# Optional Ona secrets a server reads when present. pi and Claude pass their whole
+# environment to stdio servers, so only Codex needs these listed (as env_vars).
+# LANGSMITH_WORKSPACE_ID: the API key is organization-scoped, so project and run calls
+# return 403 without a workspace. CONTEXT7_API_KEY: anonymous context7 use hits a
+# shared monthly quota.
+codex_optional_env() {
+  case $1 in
+    langsmith) echo LANGSMITH_WORKSPACE_ID ;;
+    context7) echo CONTEXT7_API_KEY ;;
+  esac
+}
+
 server_env() {
   case $1 in
     langsmith) echo 'LANGSMITH_API_KEY=${LANGSMITH_API_KEY}' ;;
@@ -143,6 +155,7 @@ setup_codex() {
       # Codex starts servers with a minimal environment; env_vars forwards named variables.
       if [[ $kv == *'${'* ]]; then env_vars+=("\"${kv%%=*}\""); else env_literal+=("${kv%%=*} = \"${kv#*=}\""); fi
     done
+    for kv in $(codex_optional_env "$name"); do env_vars+=("\"$kv\""); done
     {
       printf '\n[mcp_servers.%s]\ncommand = "%s"\n' "$name" "$prog"
       printf 'args = [%s]\n' "$(printf '"%s", ' $args | sed 's/, $//')"
