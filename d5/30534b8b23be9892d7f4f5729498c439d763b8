@@ -1,0 +1,19 @@
+.zshrc
+  s_0fee47c2ce3e6b::t_e2a80f46743260 3-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "d530534b8b23be9892d7f4f5729498c439d763b8",
+  "prompts": {},
+  "sessions": {
+    "s_0fee47c2ce3e6b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_0fee47c2ce3e6b",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
