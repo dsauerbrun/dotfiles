@@ -1,0 +1,35 @@
+.zshrc
+  s_b3c736042a09c7::t_2d5264104ca2b1 8-15
+agent-integrations-setup.sh
+  s_b3c736042a09c7::t_c7edccb5ff5576 188-199,201
+ai-tooling/skills/README.md
+  s_b3c736042a09c7::t_c38605b8d5e747 10
+ai-tooling/skills/gws-docs-write/SKILL.md
+  s_b3c736042a09c7::t_9e28ed08eb3b65 1-50
+ai-tooling/skills/gws-docs/SKILL.md
+  s_b3c736042a09c7::t_42d51767214e6b 1-49
+ai-tooling/skills/gws-drive/SKILL.md
+  s_b3c736042a09c7::t_fcc30e32d2682e 1-138
+ai-tooling/skills/gws-shared/LICENSE
+  s_b3c736042a09c7::t_22e20320dafd82 1-202
+ai-tooling/skills/gws-shared/SKILL.md
+  s_b3c736042a09c7::t_bc409960bd76d2 1-82
+post-start-install.sh
+  s_b3c736042a09c7::t_51f83017c6cd48 92-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "d735c81ac71a5fa7f678ba9c1f01e5f137b0deee",
+  "prompts": {},
+  "sessions": {
+    "s_b3c736042a09c7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b3c736042a09c7",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
