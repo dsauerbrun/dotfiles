@@ -1,0 +1,19 @@
+agent-integrations-setup.sh
+  s_4ea9e0d7c08740::t_da8a7d8f62ac14 111-112,121,124-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "fbcc7465ddc28d63da7e160be12b8c03756e56c1",
+  "prompts": {},
+  "sessions": {
+    "s_4ea9e0d7c08740": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_4ea9e0d7c08740",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <dsauerbrun@gmail.com>"
+    }
+  }
+}
