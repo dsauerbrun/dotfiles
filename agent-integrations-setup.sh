@@ -145,6 +145,9 @@ setup_codex() {
     printf '\n[mcp_servers.glean_default]\nurl = "%s"\n' "$GLEAN_URL" >>"$cfg"
   grep -q '^\[mcp_servers\.atlassian\]' "$cfg" ||
     printf '\n[mcp_servers.atlassian]\nurl = "%s"\n' "$ATLASSIAN_URL" >>"$cfg"
+  # Codex merges this into obsidian's project context7 entry, turning it off.
+  grep -q '^\[mcp_servers\.context7\]' "$cfg" ||
+    printf '\n[mcp_servers.context7]\nenabled = false\n' >>"$cfg"
   local entry name cmd prog args kv env_vars env_literal
   for entry in "${STDIO_SERVERS[@]}"; do
     name=${entry%%|*} cmd=${entry#*|}
