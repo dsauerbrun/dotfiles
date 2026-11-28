@@ -1,0 +1,31 @@
+pi-setup.sh
+  s_f2d77ac4af9e70::t_ad127477c920c0 1-24
+post-start-install.sh
+  s_f2d77ac4af9e70::t_30e4dcf846bd7b 76-77,103
+rexurrect/README.md
+  s_f2d77ac4af9e70::t_115fdef3453848 4,13-15
+rexurrect/config.toml
+  s_f2d77ac4af9e70::t_f017af59ef925b 5,12-17
+rexurrect/pi-extension.ts
+  s_f2d77ac4af9e70::t_802607ed2ab8ef 1-28
+rexurrect/setup.sh
+  s_f2d77ac4af9e70::t_55d70a52023d23 3,62
+rexurrect/uninstall.sh
+  s_f2d77ac4af9e70::t_14e3ee37f2e927 20-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "fa7ea101168fc22851d324a76024a8c811825072",
+  "prompts": {},
+  "sessions": {
+    "s_f2d77ac4af9e70": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_f2d77ac4af9e70",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
