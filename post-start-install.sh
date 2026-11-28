@@ -42,7 +42,7 @@ link_to_efs() {
 
   # Ensure the EFS-side target exists so directory symlinks don't dangle.
   case "$segment" in
-    *.json) : ;;
+    *.json | .netrc) : ;;
     *) mkdir -p "$efs_path" ;;
   esac
 
@@ -73,7 +73,8 @@ link_to_efs() {
 }
 
 # You can safely customize this list.
-for segment in AGENTS.md .claude .claude.json .config/gh .codex .cursor .cursor-server \
+# .config/pup holds Datadog pup OAuth tokens; .netrc holds Statsig siggy API keys.
+for segment in AGENTS.md .claude .claude.json .config/gh .config/pup .netrc .codex .cursor .cursor-server \
   .pi/agent/sessions .pi/agent/auth.json .pi/agent/mcp.json .pi/agent/mcp-auth.json .pi/agent/trust.json .pi/agent/settings.json; do
   link_to_efs "$segment"
 done
@@ -101,5 +102,6 @@ workspace="${VANTA_WORKSPACE_DIR:-/workspaces/obsidian}"
 python3 "$(dirname "$(readlink -f "$0")")/generate-opencode-mcp.py" "$workspace"
 
 "$(dirname "$(readlink -f "$0")")/pi-setup.sh" || echo "WARNING: pi setup failed" >&2
+"$(dirname "$(readlink -f "$0")")/agent-integrations-setup.sh" || echo "WARNING: agent integrations setup failed" >&2
 "$(dirname "$(readlink -f "$0")")/rexurrect/setup.sh" || echo "WARNING: rexurrect setup failed" >&2
 "$(dirname "$(readlink -f "$0")")/rex-setup.sh"
