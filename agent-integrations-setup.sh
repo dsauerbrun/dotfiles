@@ -15,6 +15,7 @@
 # Left out on purpose:
 # - Datadog MCP: replaced by the pup CLI (tokens persist via ~/.config/pup on EFS).
 # - Guru MCP: deprecated in favor of Glean.
+# - context7: not wanted (obsidian's project configs still define it).
 # - unix-timestamps-mcp: unreviewed single-author GitHub repo; mcp-datetime covers the need.
 set -uo pipefail
 # Commands are word-split from strings; disable globbing so "?" in the Mongo URI stays literal.
@@ -34,7 +35,6 @@ NPX="npx --prefix $HOME -y"
 # name|command and args (space separated, no spaces inside an argument)
 STDIO_SERVERS=(
   "eslint|$NPX @eslint/mcp@0.3.17"
-  "context7|$NPX @upstash/context7-mcp@4.4.4"
   "datetime|$NPX @odgrim/mcp-datetime@0.2.0"
   "langsmith|uvx langsmith-mcp-server@0.1.1"
   "mongodb-local|$NPX mongodb-mcp-server@3.4.0 --readOnly"
@@ -45,12 +45,10 @@ STDIO_SERVERS=(
 # Optional Ona secrets a server reads when present. pi and Claude pass their whole
 # environment to stdio servers, so only Codex needs these listed (as env_vars).
 # LANGSMITH_WORKSPACE_ID: the API key is organization-scoped, so project and run calls
-# return 403 without a workspace. CONTEXT7_API_KEY: anonymous context7 use hits a
-# shared monthly quota.
+# return 403 without a workspace.
 codex_optional_env() {
   case $1 in
     langsmith) echo LANGSMITH_WORKSPACE_ID ;;
-    context7) echo CONTEXT7_API_KEY ;;
   esac
 }
 
@@ -100,7 +98,7 @@ setup_claude() {
     name=${entry%%|*} cmd=${entry#*|}
     # obsidian's .mcp.json already defines these, and Claude flags a user entry with the
     # same name but a different command as a scope conflict.
-    case $name in eslint | context7 | datetime) continue ;; esac
+    case $name in eslint | datetime) continue ;; esac
     json_has_server "$cfg" "$name" && continue
     env_args=()
     # Claude passes its own environment to stdio servers, so secrets need no entry.
