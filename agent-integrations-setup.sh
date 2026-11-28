@@ -9,9 +9,10 @@
 # Server names match the obsidian project configs (.mcp.json, .codex/config.toml,
 # .pi/mcp.json) so the project entry overrides the user entry instead of duplicating it.
 #
+# Atlassian MCP is added to pi and Codex only: Claude Code already gets the same v2 endpoint
+# from the claude.ai organization connector.
+#
 # Left out on purpose:
-# - Atlassian MCP: the card and AGENTS.md use the Jira ACLI, which post-create.sh installs and
-#   logs in from the JIRA_API_TOKEN Ona secret on every new environment.
 # - Datadog MCP: replaced by the pup CLI (tokens persist via ~/.config/pup on EFS).
 # - Guru MCP: deprecated in favor of Glean.
 # - unix-timestamps-mcp: unreviewed single-author GitHub repo; mcp-datetime covers the need.
@@ -21,6 +22,9 @@ set -f
 export PATH="/usr/local/share/nvm/current/bin:$HOME/.local/bin:$PATH"
 
 GLEAN_URL="https://vanta-be.glean.com/mcp/default"
+# v2 publishes OAuth protected-resource metadata and supports client ID metadata
+# documents; v1/sse is the endpoint the Guru card shows, which Atlassian has superseded.
+ATLASSIAN_URL="https://mcp.atlassian.com/v2/mcp"
 MONGO_URI="mongodb://localhost:27017/?directConnection=true"
 
 # npx run from inside the obsidian pnpm workspace takes ~35s to start, past Claude's 30s
@@ -62,6 +66,7 @@ setup_pi() {
   command -v pi >/dev/null || { echo "pi not installed; skipping" >&2; return; }
   local cfg="$HOME/.pi/agent/mcp.json"
   json_has_server "$cfg" glean_default || pi mcp add glean_default --url "$GLEAN_URL"
+  json_has_server "$cfg" atlassian || pi mcp add atlassian --url "$ATLASSIAN_URL"
   local entry name cmd env_args kv
   for entry in "${STDIO_SERVERS[@]}"; do
     name=${entry%%|*} cmd=${entry#*|}
@@ -126,6 +131,8 @@ setup_codex() {
   fi
   grep -q '^\[mcp_servers\.glean_default\]' "$cfg" ||
     printf '\n[mcp_servers.glean_default]\nurl = "%s"\n' "$GLEAN_URL" >>"$cfg"
+  grep -q '^\[mcp_servers\.atlassian\]' "$cfg" ||
+    printf '\n[mcp_servers.atlassian]\nurl = "%s"\n' "$ATLASSIAN_URL" >>"$cfg"
   local entry name cmd prog args kv env_vars env_literal
   for entry in "${STDIO_SERVERS[@]}"; do
     name=${entry%%|*} cmd=${entry#*|}
@@ -149,8 +156,20 @@ setup_codex() {
   done
 }
 
-# Statsig CLI from the card. It keeps its keys in ~/.netrc, which is linked to EFS.
-command -v siggy >/dev/null || npm install -g --ignore-scripts @statsig/siggy@0.0.4
+# Statsig CLI from the card. It reads its keys only from the statsig.com entry in ~/.netrc,
+# so write them there from the STATSIG_* Ona secrets on every start.
+setup_siggy() {
+  command -v siggy >/dev/null || npm install -g --ignore-scripts @statsig/siggy@0.0.4 || return
+  if [ -z "${STATSIG_CLIENT_API_KEY:-}" ] || [ -z "${STATSIG_CONSOLE_API_KEY:-}" ]; then
+    echo "STATSIG_CLIENT_API_KEY or STATSIG_CONSOLE_API_KEY unset; skipping siggy config" >&2
+    return
+  fi
+  # siggy rewrites ~/.netrc with default permissions; an existing file keeps its mode.
+  (umask 077 && touch "$HOME/.netrc") && chmod 600 "$HOME/.netrc"
+  siggy config -k "$STATSIG_CLIENT_API_KEY" -c "$STATSIG_CONSOLE_API_KEY" >/dev/null
+}
+
+setup_siggy
 
 setup_pi
 setup_claude

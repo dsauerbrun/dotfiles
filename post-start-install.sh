@@ -58,7 +58,7 @@ link_to_efs() {
 
   # Ensure the EFS-side target exists so directory symlinks don't dangle.
   case "$segment" in
-    *.json | .netrc) : ;;
+    *.json) : ;;
     *) mkdir -p "$efs_path" ;;
   esac
 
@@ -89,8 +89,8 @@ link_to_efs() {
 }
 
 # You can safely customize this list.
-# .config/pup holds Datadog pup OAuth tokens; .netrc holds Statsig siggy API keys.
-for segment in .claude .claude.json .config/gh .config/pup .netrc .codex .cursor .cursor-server \
+# .config/pup holds Datadog pup OAuth tokens.
+for segment in .claude .claude.json .config/gh .config/pup .codex .cursor .cursor-server \
   .pi/agent/sessions .pi/agent/auth.json .pi/agent/mcp.json .pi/agent/mcp-auth.json .pi/agent/trust.json .pi/agent/settings.json; do
   link_to_efs "$segment"
 done
