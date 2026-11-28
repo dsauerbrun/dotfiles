@@ -26,14 +26,3 @@ curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
 if [ ! -x "$HOME/.opencode/bin/opencode" ]; then
     echo "ERROR: opencode install failed; $HOME/.opencode/bin/opencode is missing" >&2
 fi
-
-#install herder
-curl -fsSL https://herdr.dev/install.sh | sh
-
-# make freshly installed binaries visible to this script
-export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$HOME/bin:$PATH"
-
-mkdir -p "$HOME/.config/opencode"
-cd "$HOME" && herdr integration install opencode
-
-npx --yes skills add herdrdev/herdr --skill herdr -g -a opencode -y
