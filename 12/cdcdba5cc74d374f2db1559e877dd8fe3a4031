@@ -1,0 +1,21 @@
+rex-setup.sh
+  s_f8c576bd09fe76::t_ef18c1a2e97722 52-56,59-60,62
+rex/init.lua
+  s_f8c576bd09fe76::t_89b48f11f2e991 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "12cdcdba5cc74d374f2db1559e877dd8fe3a4031",
+  "prompts": {},
+  "sessions": {
+    "s_f8c576bd09fe76": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_f8c576bd09fe76",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
