@@ -44,7 +44,7 @@ merge_into_efs() {
 #
 # The home directory survives a restart, so the link is usually already in
 # place: leave it alone. The Rex server can start before this hook and
-# rexurrect then resumes agents straight away; removing and relinking under
+# its session restore then resumes agents straight away; removing and relinking under
 # them makes them recreate ~/.claude as a plain directory between the rm and
 # the ln, which hides every session on EFS.
 #
@@ -130,5 +130,4 @@ python3 "$(dirname "$(readlink -f "$0")")/generate-opencode-mcp.py" "$workspace"
 
 "$(dirname "$(readlink -f "$0")")/pi-setup.sh" || echo "WARNING: pi setup failed" >&2
 "$(dirname "$(readlink -f "$0")")/agent-integrations-setup.sh" || echo "WARNING: agent integrations setup failed" >&2
-"$(dirname "$(readlink -f "$0")")/rexurrect/setup.sh" || echo "WARNING: rexurrect setup failed" >&2
 "$(dirname "$(readlink -f "$0")")/rex-setup.sh"
