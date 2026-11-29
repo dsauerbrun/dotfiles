@@ -1,0 +1,19 @@
+post-start-install.sh
+  s_b4cbefa32aeb98::t_3673a9680b2c8d 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "1dd5aa6fcbe3f196b9f605e5908a2ff4445e27b1",
+  "prompts": {},
+  "sessions": {
+    "s_b4cbefa32aeb98": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b4cbefa32aeb98",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
