@@ -49,10 +49,17 @@ fi
 # Setup is idempotent and reports what is already current as unchanged.
 rex skill setup --agent claude --agent codex --agent opencode --agent pi
 
+# Link init.lua before the server starts: session restore resumes agents only
+# under the trust rules loaded at that point.
+mkdir -p "$HOME/.config/rex"
+ln -sfn "$(dirname "$(readlink -f "$0")")/rex/init.lua" "$HOME/.config/rex/init.lua"
+
 # Ona containers have no systemd, so run a detached user server instead of the
 # packaged rex.service. Start is a no-op when a server is already running, and
-# its flags only apply to a server it launches itself.
+# its flags only apply to a server it launches itself, so reload the config in
+# case that server loaded an older init.lua.
 rex server start --tailscale --tailscale-hostname "$hostname"
+rex config reload
 
 # A server that something else launched first (a bare "rex server start", or a
 # rex command's autostart) came up with Tailscale's default node name, "rex",
