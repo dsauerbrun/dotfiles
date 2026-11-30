@@ -5,7 +5,8 @@ description: Review every open PR where I am personally requested as a reviewer 
 
 # PR review roundup
 
-One pass over my review queue, in chat. Two parts:
+One pass over my review queue, written to a Claude Doc (see **Roundup doc**)
+with a short summary in chat. Two parts:
 
 1. **Needs my review**: open, non-draft PRs where I am requested *by name* and
    have never reviewed or commented. Each gets a focused review brief.
@@ -25,7 +26,7 @@ Work-specific values are not in this file. Load them first:
 
 ```sh
 f=~/.config/agent-skills.env; [ -f "$f" ] && set -a && . "$f" && set +a
-for v in WORK_GITHUB_REPO WORK_REPO_DIR REVIEW_TEAM; do echo "$v=$(printenv "$v")"; done
+for v in WORK_GITHUB_REPO WORK_REPO_DIR REVIEW_TEAM REVIEW_ROUNDUP_FOLDER_URL; do echo "$v=$(printenv "$v")"; done
 echo "me=$(gh api user --jq .login)"
 ```
 
@@ -37,6 +38,8 @@ If one is empty, ask me for it and point to
   for reading surrounding code.
 - `$REVIEW_TEAM`: the GitHub team I review for, e.g. `@VantaInc/reporting`.
   Review briefs are scoped to files this team maintains.
+- `$REVIEW_ROUNDUP_FOLDER_URL`: the Claude Docs folder the roundup is
+  written into, `https://claude.ai/artifacts?folder=<id>`.
 - `SKILL_DIR=$HOME/dotfiles/ai-tooling/skills/pr-review-roundup`.
 - Team members, for the "already approved" check:
   `gh api orgs/${REVIEW_TEAM#@*/}/teams/${REVIEW_TEAM##*/}/members --paginate --jq '.[].login'`
@@ -142,10 +145,10 @@ https://github.com/<owner>/<repo>/pull/<n>
 **Likely bugs:** <or "none spotted">
 **Bot findings worth a look:** <or omit>
 
-**Suggested comments** (not posted):
-1. [<blocking|non-blocking|question>] `<path>` L<line>
-   > <comment text in my voice>
-2. …
+**Suggested comments** (tick to post):
+- [ ] [<blocking|non-blocking|question>] `<path>` L<line>
+  > <comment text in my voice>
+- [ ] …
 
 **Codebase improvement candidates:**
 - [lint] <pattern> → <rule idea>
@@ -191,6 +194,10 @@ back to the last review state; DISMISSED means a push wiped my verdict.
 
 ## Output shape
 
+This is the doc's layout (see **Roundup doc**). Headings are `##`/`###`,
+each PR brief is a `###`, and every suggested comment is a checklist item
+`- [ ]` so I can tick the ones to post.
+
 ```
 ## Needs my review (<n>)            ← part 1 briefs, effort ascending, then the table
 ## Optional review, already approved (<n>)   ← one line each: #n · title · approved by <teammate> <when> · URL
@@ -204,7 +211,34 @@ back to the last review state; DISMISSED means a push wiped my verdict.
 ```
 
 Open with one line: "<a> PRs need you, <b> optional (a teammate already
-approved), <c> waiting on you from earlier reviews, <d> waiting on others." Show every URL as plain text on its own line.
+approved), <c> waiting on you from earlier reviews, <d> waiting on others."
+In the doc, PR titles are Markdown links (bare URLs aren't clickable there)
+and the PR URL also appears as plain text under the heading. In chat, URLs
+are plain text on their own line.
+
+## Roundup doc
+
+When the agent has the Claude Docs tools (Claude Code): load the docs guide
+(`guide` with `topic.index` and `topic.editing`) before the first docs call,
+then create **one new doc per run** in `$REVIEW_ROUNDUP_FOLDER_URL`, named
+`PR review roundup <YYYY-MM-DD HH:MM> <tz>` in my local time. Don't reuse or
+edit an earlier run's doc. Write the whole **Output shape** into it, then
+`open` it with the Artifact tool.
+
+In chat, report only: the one-line summary, the doc URL as plain text, the
+three most urgent items, and anything that failed or was skipped. Keep the
+full briefs in the doc.
+
+Without the docs tools (Codex, pi, OpenCode for now): write the same Markdown
+to `~/pr-review-roundup/<YYYY-MM-DD-HHMM>.md`, print that path and the
+summary, and say the Claude Doc wasn't created.
+
+**Posting from the doc.** When I say "post the ticked comments" (or name a
+PR), read the doc back, collect every `- [x]` suggested comment, show me the
+exact text and target per comment, and post only after I confirm, following
+**Posting an approved comment**. Edits I made to the comment text in the doc
+are the text to post. Afterwards append `· posted <url>` to that line in the
+doc.
 
 ## Posting an approved comment
 
