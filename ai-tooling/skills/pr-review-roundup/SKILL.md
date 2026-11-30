@@ -15,7 +15,9 @@ with a short summary in chat. Two parts:
 
 Never post, approve, request changes, resolve threads, or check out a branch on
 your own. Drafted comments are proposals; I say which to post, then you post
-exactly those (see **Posting an approved comment**).
+exactly those (see **Posting an approved comment**). The one thing you do
+without asking is drop me from PRs my team no longer owns (see **Stale
+requests: remove me**).
 
 Optional arguments: `--include-drafts`, `--include-team-requests`,
 `--only <pr-number>[,<pr-number>]`, `--skip-responded`.
@@ -76,6 +78,29 @@ gh api graphql -F query=@$SKILL_DIR/needs-review.graphql -f me="$me" \
   approved and when, no brief. Offer to brief any of them if I ask. If the
   teammate's approval was dismissed by a later push, `latestReviews` won't
   show APPROVED and the PR stays in the main queue.
+
+### Stale requests: remove me
+
+Rebases often leave me requested after `$REVIEW_TEAM` stops owning any file in
+the PR. For every PR where I am still requested by name (part 1 rows, and
+part 3 `waiting-on-me:*` rows), check ownership before briefing it:
+
+- **Owned** if the `<!-- maintainers-comment -->` bot comment has a section
+  for `$REVIEW_TEAM`, *or* any changed file's last matching rule in
+  `$WORK_REPO_DIR/CODEOWNERS` lists `$REVIEW_TEAM`. With no bot comment, use
+  the nearest `MAINTAINERS` file as in part 2 step 1.
+- **Not owned** → remove me as a reviewer without asking. This is a standing
+  approval for this one action:
+  `gh api repos/$WORK_GITHUB_REPO/pulls/$n/requested_reviewers -X DELETE -f 'reviewers[]=<me>'`.
+  If `$REVIEW_TEAM` itself is still requested, remove it in the same call
+  with `-f 'team_reviewers[]=<team slug>'`.
+- Exception: if the description or a comment asks me *by name* for context,
+  don't remove me. Brief it as usual with the one-line "nothing
+  `$REVIEW_TEAM` maintains" note.
+
+List removed PRs under **Removed from reviewers** in the doc (number, title,
+which teams own the files now) and give the count in chat. Don't post a
+comment about the removal.
 
 ## 2. Review each PR
 
@@ -207,6 +232,7 @@ each PR brief is a `###`, and every suggested comment is a checklist item
 ### Approved, not merged (<n>)
 ### Quiet / draft (<n>)
 ## Codebase improvement candidates  ← deduped across all PRs, grouped lint / AGENTS.md / Greptile
+## Removed from reviewers           ← stale requests where $REVIEW_TEAM owns nothing (see §1)
 ## Skipped                          ← team-only requests, stale requests, drafts (counts + numbers)
 ```
 
@@ -262,7 +288,9 @@ text I gave. Print the URL of what was posted.
 ## Ground rules
 
 - Read-only by default. Nothing is posted, approved, resolved, or checked out
-  without my explicit go-ahead for that specific action.
+  without my explicit go-ahead for that specific action. The one standing
+  exception: removing me from reviewers on PRs `$REVIEW_TEAM` no longer owns
+  (§1 **Stale requests**).
 - Scope to `$REVIEW_TEAM` files. Mention an out-of-scope problem only if it
   is a probable bug or security issue, in one line, marked out of scope.
 - Don't restate bot or human comments already on the PR.
