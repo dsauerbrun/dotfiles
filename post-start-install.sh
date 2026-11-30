@@ -17,6 +17,15 @@ if [ -z "${DOTFILES_PULLED:-}" ]; then
   fi
 fi
 
+# New environments get Ona's default 30-minute inactivity auto-stop. Inside an
+# environment the ona CLI is authenticated as that environment and may update
+# its own settings, so raise the timeout here. The value sticks to the
+# environment, so this is idempotent on restarts and covers every new one.
+if command -v ona >/dev/null 2>&1; then
+  timeout 60 ona environment update --inactivity-timeout 8h >/dev/null ||
+    echo "WARNING: could not set the Ona inactivity timeout to 8h" >&2
+fi
+
 # Based on https://github.com/VantaInc/obsidian/blob/main/.devcontainer/bin/default-post-install-efs-hook#L21
 # The linking below has diverged from it on purpose: it leaves existing links
 # alone and merges instead of deleting (see link_to_efs).
