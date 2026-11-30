@@ -87,8 +87,14 @@ For each PR:
    (don't repeat what Greptile or a human already raised; if a bot finding
    looks right and unaddressed, say so in one line). Read surrounding code for
    anything in scope you can't judge from the hunk.
-3. **Apply the checklist** in `review-voice.md` §"What I look for", in priority
-   order, to the in-scope files. Also check what the diff *doesn't* touch
+3. **Classify the PR** as *mechanical* (an import move, package extraction,
+   lint or tooling migration, rename sweep, translation sync, where in-scope
+   hunks are the same transformation repeated) or a *real change*. For a
+   mechanical PR, confirm nothing behavioral rode along in the in-scope files
+   and keep the brief to a few lines with a suggested one-line approval. For
+   a real change, **apply the checklist** in `review-voice.md` §"What I look
+   for", in priority order, to every in-scope hunk, and say what you
+   considered and dismissed, so a "nothing to add" is earned. Also check what the diff *doesn't* touch
    when the pattern usually requires it (a flag, a `MAINTAINERS` entry, a
    generated type override, a test).
 4. **Draft comments** only where I would plausibly leave one, in my voice:
@@ -214,7 +220,9 @@ text I gave. Print the URL of what was posted.
 - Scope to `$REVIEW_TEAM` files. Mention an out-of-scope problem only if it
   is a probable bug or security issue, in one line, marked out of scope.
 - Don't restate bot or human comments already on the PR.
-- Prefer fewer, better comments. A nit I'd skip, you skip.
+- Prefer fewer, better comments, but reach "no comments" on a real change
+  by considering improvements and dismissing them, not by skipping the pass.
+  A nit I'd skip, you skip.
 - Keep the corpus fresh: when I say my voice file is stale, run
   `$SKILL_DIR/export-my-reviews.sh [since]` and propose edits to
   `review-voice.md`; don't rewrite it wholesale.
