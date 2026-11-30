@@ -12,6 +12,7 @@ query($q: String!, $me: String!) {
           nodes { requestedReviewer { ... on User { login } ... on Team { slug } } }
         }
         reviews(author: $me, last: 1) { nodes { state submittedAt } }
+        latestReviews(first: 30) { nodes { author { login } state submittedAt } }
         timelineItems(itemTypes: [REVIEW_REQUESTED_EVENT], last: 30) {
           nodes { ... on ReviewRequestedEvent { createdAt actor { login }
             requestedReviewer { ... on User { login } ... on Team { slug } } } }

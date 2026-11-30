@@ -38,6 +38,10 @@ If one is empty, ask me for it and point to
 - `$REVIEW_TEAM`: the GitHub team I review for, e.g. `@VantaInc/reporting`.
   Review briefs are scoped to files this team maintains.
 - `SKILL_DIR=$HOME/dotfiles/ai-tooling/skills/pr-review-roundup`.
+- Team members, for the "already approved" check:
+  `gh api orgs/${REVIEW_TEAM#@*/}/teams/${REVIEW_TEAM##*/}/members --paginate --jq '.[].login'`
+  (that is `orgs/<org>/teams/<slug>/members`). If this 403s, say so and
+  treat no one as a teammate.
 
 **Token check.** If `gh api repos/$WORK_GITHUB_REPO` returns 404, the
 `GH_TOKEN` in the environment is a fine-grained PAT without repo access. Prefix
@@ -53,7 +57,7 @@ my review priorities and tone, distilled from ~900 of my reviews.
 me=$(gh api user --jq .login)
 gh api graphql -F query=@$SKILL_DIR/needs-review.graphql -f me="$me" \
   -f q="repo:$WORK_GITHUB_REPO is:pr is:open -is:draft user-review-requested:$me -reviewed-by:$me -commenter:$me -author:$me" \
-  | jq -r --arg me "$me" '.data.search.nodes[] | "\(.number)\t\(.author.login)\t+\(.additions)/-\(.deletions) \(.changedFiles)f\tstill=\([.reviewRequests.nodes[].requestedReviewer.login // empty] | index($me) != null)\t\(.title)"'
+  | jq -r --arg me "$me" --arg team "<space-separated team logins>" '($team | split(" ")) as $t | .data.search.nodes[] | "\(.number)\t\(.author.login)\t+\(.additions)/-\(.deletions) \(.changedFiles)f\tstill=\([.reviewRequests.nodes[].requestedReviewer.login // empty] | index($me) != null)\tteamApproved=\([.latestReviews.nodes[] | select(.state == "APPROVED" and .author.login != $me and (.author.login as $a | $t | index($a) != null)) | .author.login] | join(","))\t\(.title)"'
 ```
 
 - `user-review-requested` excludes team-only requests. With
@@ -63,6 +67,12 @@ gh api graphql -F query=@$SKILL_DIR/needs-review.graphql -f me="$me" \
   a PR is in the queue, the `timelineItems` in the same result show who
   requested whom and when.
 - `--include-drafts` removes `-is:draft`.
+- `teamApproved` non-empty means another `$REVIEW_TEAM` member has already
+  approved the current head. Those PRs go to **Optional review, already
+  approved** instead of the main queue: a one-line entry per PR with who
+  approved and when, no brief. Offer to brief any of them if I ask. If the
+  teammate's approval was dismissed by a later push, `latestReviews` won't
+  show APPROVED and the PR stays in the main queue.
 
 ## 2. Review each PR
 
@@ -146,7 +156,8 @@ EFFORT: <1–10> — <one sentence>. Suggested verdict: <approve | approve with 
 ```
 
 Order the briefs by effort ascending. End part 1 with a one-line table:
-`#n · effort · suggested verdict · comments drafted`.
+`#n · effort · suggested verdict · comments drafted`, followed by the
+**Optional review, already approved** list.
 
 ## 3. Already responded
 
@@ -182,6 +193,7 @@ back to the last review state; DISMISSED means a push wiped my verdict.
 
 ```
 ## Needs my review (<n>)            ← part 1 briefs, effort ascending, then the table
+## Optional review, already approved (<n>)   ← one line each: #n · title · approved by <teammate> <when> · URL
 ## Already responded (<n>)
 ### Waiting on me (<n>)
 ### Waiting on the author (<n>)
@@ -191,8 +203,8 @@ back to the last review state; DISMISSED means a push wiped my verdict.
 ## Skipped                          ← team-only requests, stale requests, drafts (counts + numbers)
 ```
 
-Open with one line: "<a> PRs need you, <b> waiting on you from earlier
-reviews, <c> waiting on others." Show every URL as plain text on its own line.
+Open with one line: "<a> PRs need you, <b> optional (a teammate already
+approved), <c> waiting on you from earlier reviews, <d> waiting on others." Show every URL as plain text on its own line.
 
 ## Posting an approved comment
 
