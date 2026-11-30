@@ -1,0 +1,23 @@
+ai-tooling/skills/README.md
+  s_6a539c5a559820::t_85267978d8fa39 9
+ai-tooling/skills/agent-skills.env.example
+  s_6a539c5a559820::t_a1f7fe56630f38 22-24
+ai-tooling/skills/pr-review-roundup/SKILL.md
+  s_6a539c5a559820::t_4d65e0881c19fd 8-9,29,41-42,148-151,197-200,214-241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "51e4cf8d9c8a5204904aaa691f47c84889e07a25",
+  "prompts": {},
+  "sessions": {
+    "s_6a539c5a559820": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_6a539c5a559820",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
