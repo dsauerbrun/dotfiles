@@ -6,6 +6,7 @@ holds a `SKILL.md` in the common agent-skills format.
 | Skill | What it does |
 | --- | --- |
 | `check-in` | A sweep of GitHub PRs, Slack and Google Docs comments: what's waiting on me and what I'm waiting on. It writes one tab per day into a Claude Doc, and items I tick there never come back. |
+| `pr-review-roundup` | In-chat review of every PR where I'm requested by name and haven't responded: a focus brief per PR scoped to my team's files, comments drafted in my voice (posted only with my approval), lint/AGENTS.md/Greptile candidates, then a who's-waiting-on-whom list of PRs I already reviewed. `review-voice.md` holds my distilled review style; `export-my-reviews.sh` regenerates the corpus behind it. |
 | `pr-review-tabs` | Opens one Rex tab per PR waiting on my review, runs a read-only reviewer agent in each, and sorts the tabs by review effort. |
 | `gws-shared`, `gws-docs`, `gws-docs-write`, `gws-drive` | Read and edit Google Docs and Drive with the `gws` CLI. Copied unchanged from https://github.com/googleworkspace/cli/tree/v0.22.5/skills (Apache-2.0, see `gws-shared/LICENSE`); keep the version in step with the one `agent-integrations-setup.sh` installs. |
 

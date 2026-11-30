@@ -1,0 +1,220 @@
+---
+name: pr-review-roundup
+description: Review every open PR where I am personally requested as a reviewer and have not yet responded, tell me where to focus as a reporting-team maintainer, draft comments in my voice for my approval, flag lint/Greptile/AGENTS.md candidates, then list the PRs I already responded to and who is waiting on whom. Use when I ask for a review roundup, "what should I review", "review my queue", or invoke pr-review-roundup. Read-only on GitHub unless I approve a specific comment.
+---
+
+# PR review roundup
+
+One pass over my review queue, in chat. Two parts:
+
+1. **Needs my review**: open, non-draft PRs where I am requested *by name* and
+   have never reviewed or commented. Each gets a focused review brief.
+2. **Already responded**: open PRs I reviewed or commented on, classified by
+   who is waiting on whom.
+
+Never post, approve, request changes, resolve threads, or check out a branch on
+your own. Drafted comments are proposals; I say which to post, then you post
+exactly those (see **Posting an approved comment**).
+
+Optional arguments: `--include-drafts`, `--include-team-requests`,
+`--only <pr-number>[,<pr-number>]`, `--skip-responded`.
+
+## Configuration
+
+Work-specific values are not in this file. Load them first:
+
+```sh
+f=~/.config/agent-skills.env; [ -f "$f" ] && set -a && . "$f" && set +a
+for v in WORK_GITHUB_REPO WORK_REPO_DIR REVIEW_TEAM; do echo "$v=$(printenv "$v")"; done
+echo "me=$(gh api user --jq .login)"
+```
+
+Substitute the printed values below; shell state doesn't carry between calls.
+If one is empty, ask me for it and point to
+`~/dotfiles/ai-tooling/skills/README.md`.
+
+- `$WORK_GITHUB_REPO`: `owner/name`. `$WORK_REPO_DIR`: its checkout, used as cwd
+  for reading surrounding code.
+- `$REVIEW_TEAM`: the GitHub team I review for, e.g. `@VantaInc/reporting`.
+  Review briefs are scoped to files this team maintains.
+- `SKILL_DIR=$HOME/dotfiles/ai-tooling/skills/pr-review-roundup`.
+
+**Token check.** If `gh api repos/$WORK_GITHUB_REPO` returns 404, the
+`GH_TOKEN` in the environment is a fine-grained PAT without repo access. Prefix
+every `gh` call in this run with `env -u GH_TOKEN` to fall back to the keyring
+token, and tell me once.
+
+Read `$SKILL_DIR/review-voice.md` before writing any brief or comment. It is
+my review priorities and tone, distilled from ~900 of my reviews.
+
+## 1. Build the queue
+
+```sh
+me=$(gh api user --jq .login)
+gh api graphql -F query=@$SKILL_DIR/needs-review.graphql -f me="$me" \
+  -f q="repo:$WORK_GITHUB_REPO is:pr is:open -is:draft user-review-requested:$me -reviewed-by:$me -commenter:$me -author:$me" \
+  | jq -r --arg me "$me" '.data.search.nodes[] | "\(.number)\t\(.author.login)\t+\(.additions)/-\(.deletions) \(.changedFiles)f\tstill=\([.reviewRequests.nodes[].requestedReviewer.login // empty] | index($me) != null)\t\(.title)"'
+```
+
+- `user-review-requested` excludes team-only requests. With
+  `--include-team-requests`, switch to `review-requested:$me` and mark those
+  rows "(team)". Otherwise report the skipped team-only count in one line.
+- The search index lags. Drop rows where `still=false` and say so. If I ask why
+  a PR is in the queue, the `timelineItems` in the same result show who
+  requested whom and when.
+- `--include-drafts` removes `-is:draft`.
+
+## 2. Review each PR
+
+Do the PRs in parallel when the agent supports subagents (one read-only
+subagent per PR, each given this section, `review-voice.md`, and the PR
+number). Otherwise go sequentially, smallest diff first. Everything is
+read-only: `gh pr view`, `gh pr diff`, `gh api`, and reading files in
+`$WORK_REPO_DIR`. Don't check out the branch.
+
+For each PR:
+
+1. **Scope.** Find the files `$REVIEW_TEAM` maintains from the bot comment that
+   starts with `<!-- maintainers-comment -->` (author
+   `developer-experience-ci-cd-app`):
+   `gh pr view $n --json comments --jq '.comments[] | select(.body | startswith("<!-- maintainers-comment -->")) | .body'`.
+   If there is no such comment, walk up from each changed file to the nearest
+   `MAINTAINERS` file in `$WORK_REPO_DIR` and match `$REVIEW_TEAM`. If no
+   file is in scope, the brief is one line: "nothing $REVIEW_TEAM maintains;
+   you were requested by name, probably for context", plus the author's
+   reason if the description gives one.
+2. **Read.** PR description, `gh pr diff $n`, existing human and bot comments
+   (don't repeat what Greptile or a human already raised; if a bot finding
+   looks right and unaddressed, say so in one line). Read surrounding code for
+   anything in scope you can't judge from the hunk.
+3. **Apply the checklist** in `review-voice.md` §"What I look for", in priority
+   order, to the in-scope files. Also check what the diff *doesn't* touch
+   when the pattern usually requires it (a flag, a `MAINTAINERS` entry, a
+   generated type override, a test).
+4. **Draft comments** only where I would plausibly leave one, in my voice:
+   label severity, ask rather than tell unless it is a defect, link to the
+   existing pattern or doc. At most ~5 per PR; fold "same comment as above"
+   repeats into one. Mark each `blocking`, `non-blocking`, or `question`.
+5. **Flag codebase improvements.** Anything an LLM author got wrong that a
+   machine or a written rule would have prevented. Route with the repo's
+   `add-code-review-rule` skill rubric (`.agents/skills/add-code-review-rule/`
+   in `$WORK_REPO_DIR`):
+   - mechanical and judgment-free → **lint** (`eslint-plugin-vanta`,
+     `oxlint-plugin-vanta`, or Semgrep); name the pattern and a one-line rule
+     idea.
+   - a convention about how to write code → **AGENTS.md** in the smallest
+     covering directory; name the directory.
+   - a recurring judgment call → **Greptile**: package `.greptile/rules.md`,
+     root `.greptile/config.json` scoped rule, or a `CODE_REVIEW.<topic>.md`;
+     name the surface.
+   Skip one-offs. Note if the same flag has come up in an earlier PR in this
+   run.
+
+### Brief format
+
+```
+### #<n> <title>
+https://github.com/<owner>/<repo>/pull/<n>
+<author> · +<add>/-<del> · <files> files · <k> in scope for <team> · opened <date> · CI <state>
+
+**What it does:** 1–3 lines.
+
+**Focus here:**
+- `<path>` L<a>–<b>: <what to check and why it matters>
+- …
+**Skim:** <files/hunks that are safe to skim and why>
+**Likely bugs:** <or "none spotted">
+**Bot findings worth a look:** <or omit>
+
+**Suggested comments** (not posted):
+1. [<blocking|non-blocking|question>] `<path>` L<line>
+   > <comment text in my voice>
+2. …
+
+**Codebase improvement candidates:**
+- [lint] <pattern> → <rule idea>
+- [AGENTS.md: <dir>] <convention>
+- [Greptile: <surface>] <judgment call>
+
+EFFORT: <1–10> — <one sentence>. Suggested verdict: <approve | approve with followups | comment | request changes>, because <reason>.
+```
+
+Order the briefs by effort ascending. End part 1 with a one-line table:
+`#n · effort · suggested verdict · comments drafted`.
+
+## 3. Already responded
+
+Skip with `--skip-responded`. Two searches, deduped by number, because a
+PR-level comment without a review only matches `commenter:`:
+
+```sh
+me=$(gh api user --jq .login)
+for q in "reviewed-by:$me" "commenter:$me"; do
+  gh api graphql -F query=@$SKILL_DIR/responded.graphql -f me="$me" \
+    -f q="repo:$WORK_GITHUB_REPO is:pr is:open -author:$me $q sort:updated-desc"
+done | jq -s --arg me "$me" '[.[] | .data.search.nodes[]] | unique_by(.number) | {data:{search:{nodes:.}}}' \
+  | jq -c --arg me "$me" -f $SKILL_DIR/classify-responded.jq
+```
+
+Buckets, in the order to report them:
+
+| Bucket | Meaning | What to say |
+| --- | --- | --- |
+| `waiting-on-me:re-requested` | author re-requested me after my last review | "re-review requested <when>; <n> commits since". Offer to run a part-2 brief on the delta (`gh pr diff` is the whole PR; compare against the threads I left). |
+| `waiting-on-me:replied` | someone replied in a thread I started, or @-mentioned me, after my last comment | quote the reply (`repliedToMe`/`mentions`) with its URL |
+| `waiting-on-me:pushed-after-changes-requested` | I requested changes and they pushed | "they pushed <when>; re-review likely wanted even without a re-request" |
+| `waiting-on-author` | my unresolved threads have my comment last, no new activity | "ball in their court; <n> open threads" |
+| `approved-unmerged` | I approved, PR still open | one line each; note `mergeState` (BLOCKED/BEHIND/CLEAN) and other approvals |
+| `quiet` | I commented, no open threads, no verdict | one line |
+| `draft` | PR went back to draft | one line, count only unless it has activity |
+
+Everything the jq emits is evidence; don't infer "waiting on me" from
+anything it doesn't show. `myState` is my latest non-COMMENTED verdict, falling
+back to the last review state; DISMISSED means a push wiped my verdict.
+
+## Output shape
+
+```
+## Needs my review (<n>)            ← part 1 briefs, effort ascending, then the table
+## Already responded (<n>)
+### Waiting on me (<n>)
+### Waiting on the author (<n>)
+### Approved, not merged (<n>)
+### Quiet / draft (<n>)
+## Codebase improvement candidates  ← deduped across all PRs, grouped lint / AGENTS.md / Greptile
+## Skipped                          ← team-only requests, stale requests, drafts (counts + numbers)
+```
+
+Open with one line: "<a> PRs need you, <b> waiting on you from earlier
+reviews, <c> waiting on others." Show every URL as plain text on its own line.
+
+## Posting an approved comment
+
+Only after I name the comment(s) to post, verbatim or with my edits. Post
+inline comments as one review so the author gets one notification:
+
+```sh
+sha=$(gh pr view $n --json headRefOid --jq .headRefOid)
+gh api repos/$WORK_GITHUB_REPO/pulls/$n/reviews -X POST \
+  -f commit_id="$sha" -f event=COMMENT \
+  -f body="<optional summary in my voice>" \
+  --input <(jq -n --arg p "<path>" --argjson l <line> --arg b "<text>" \
+    '{comments: [{path: $p, line: $l, side: "RIGHT", body: $b}]}')
+```
+
+A PR-level comment is `gh pr comment $n --body "<text>"`. Approval, requesting
+changes, and resolving threads stay mine; if I ask, use
+`gh pr review $n --approve|--request-changes --body "<text>"` with the exact
+text I gave. Print the URL of what was posted.
+
+## Ground rules
+
+- Read-only by default. Nothing is posted, approved, resolved, or checked out
+  without my explicit go-ahead for that specific action.
+- Scope to `$REVIEW_TEAM` files. Mention an out-of-scope problem only if it
+  is a probable bug or security issue, in one line, marked out of scope.
+- Don't restate bot or human comments already on the PR.
+- Prefer fewer, better comments. A nit I'd skip, you skip.
+- Keep the corpus fresh: when I say my voice file is stale, run
+  `$SKILL_DIR/export-my-reviews.sh [since]` and propose edits to
+  `review-voice.md`; don't rewrite it wholesale.

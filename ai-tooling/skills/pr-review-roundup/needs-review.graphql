@@ -1,0 +1,22 @@
+# PRs where I am personally requested and have never reviewed or commented.
+# $q is built in SKILL.md; $me is my login, used to verify the request is still live.
+query($q: String!, $me: String!) {
+  search(query: $q, type: ISSUE, first: 50) {
+    issueCount
+    nodes {
+      ... on PullRequest {
+        number title url isDraft createdAt updatedAt additions deletions changedFiles
+        author { login }
+        labels(first: 10) { nodes { name } }
+        reviewRequests(first: 30) {
+          nodes { requestedReviewer { ... on User { login } ... on Team { slug } } }
+        }
+        reviews(author: $me, last: 1) { nodes { state submittedAt } }
+        timelineItems(itemTypes: [REVIEW_REQUESTED_EVENT], last: 30) {
+          nodes { ... on ReviewRequestedEvent { createdAt actor { login }
+            requestedReviewer { ... on User { login } ... on Team { slug } } } }
+        }
+      }
+    }
+  }
+}
