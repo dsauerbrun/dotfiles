@@ -1,0 +1,31 @@
+ai-tooling/skills/README.md
+  s_d2a5bcc63fd8f5::t_0786f918b1633d 9
+ai-tooling/skills/pr-review-roundup/SKILL.md
+  s_d2a5bcc63fd8f5::t_de95c435181750 1-220
+ai-tooling/skills/pr-review-roundup/classify-responded.jq
+  s_d2a5bcc63fd8f5::t_8d754e7ef7be45 1-40
+ai-tooling/skills/pr-review-roundup/export-my-reviews.sh
+  s_d2a5bcc63fd8f5::t_71bba350964117 1-54
+ai-tooling/skills/pr-review-roundup/needs-review.graphql
+  s_d2a5bcc63fd8f5::t_639718aa3200be 1-22
+ai-tooling/skills/pr-review-roundup/responded.graphql
+  s_d2a5bcc63fd8f5::t_ad48286a5134f9 1-24
+ai-tooling/skills/pr-review-roundup/review-voice.md
+  s_d2a5bcc63fd8f5::t_f39a155409635a 1-179
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "7614bc16eebd02efedb9df8751ebbcc2bf19a4f0",
+  "prompts": {},
+  "sessions": {
+    "s_d2a5bcc63fd8f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_d2a5bcc63fd8f5",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
