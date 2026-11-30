@@ -1,0 +1,21 @@
+ai-tooling/skills/pr-review-roundup/SKILL.md
+  s_cac661ad2071af::t_1f9d1dfdfa4116 41-44,60,70-75,159-160,196,206-207
+ai-tooling/skills/pr-review-roundup/needs-review.graphql
+  s_cac661ad2071af::t_bca0b5f1badf81 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "f5c1d97657106e4663a793e8449be5a106a2264b",
+  "prompts": {},
+  "sessions": {
+    "s_cac661ad2071af": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_cac661ad2071af",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
