@@ -156,36 +156,47 @@ For each PR:
 
 ### Brief format
 
+Each PR's work produces an **effort** score (1–10), a **suggested verdict**
+(approve | approve with followups | comment | request changes), any
+**blocker** that has to clear before I act (red CI, another team's change
+request), and a details section. The verdict and effort put the PR in a
+group in **At a glance** (see **Output shape**). Lead with the verdict:
+I read the first line and decide whether to go further.
+
 ```
-### #<n> <title>
-https://github.com/<owner>/<repo>/pull/<n>
-<author> · +<add>/-<del> · <files> files · <k> in scope for <team> · opened <date> · CI <state>
+### [#<n> details](https://github.com/<owner>/<repo>/pull/<n>)
 
-**What it does:** 1–3 lines.
+**<Verdict>.** <1–2 sentences: why, and what has to clear first, if anything.>
 
-**Focus here:**
-- `<path>` L<a>–<b>: <what to check and why it matters>
-- …
-**Skim:** <files/hunks that are safe to skim and why>
-**Likely bugs:** <or "none spotted">
-**Bot findings worth a look:** <or omit>
+<author> · +<add>/-<del> · <k> of <files> files are <team>'s · CI <state>
 
-**Suggested comments** (tick to post):
+**Look at, in order:**
+1. `<path>` L<a>–<b>: <what to check and why it matters>
+2. …
+
+**Likely bugs:** <omit when none>
+**Bot findings worth a look:** <omit when none>
+
+**Comments** (tick to post):
+
 - [ ] [<blocking|non-blocking|question>] `<path>` L<line>
-  > <comment text in my voice>
+    > <comment text in my voice>
 - [ ] …
 
-**Codebase improvement candidates:**
-- [lint] <pattern> → <rule idea>
-- [AGENTS.md: <dir>] <convention>
-- [Greptile: <surface>] <judgment call>
-
-EFFORT: <1–10> — <one sentence>. Suggested verdict: <approve | approve with followups | comment | request changes>, because <reason>.
+[↑ back to the checklist](#at-a-glance)
 ```
 
-Order the briefs by effort ascending. End part 1 with a one-line table:
-`#n · effort · suggested verdict · comments drafted`, followed by the
-**Optional review, already approved** list.
+- The heading is a link to the PR whose text is exactly `#<n> details`,
+  because the checklist links to its anchor `#<n>-details`.
+- Mechanical PR: no numbered list. Name the in-scope files and lines in the
+  verdict paragraph, and say that nothing behavioral rode along.
+- Real change: at most 5 "look at" items, most important first, one line
+  each. What you considered and dismissed goes in one line after the list,
+  not as items.
+- No drafted comments: write "No comments drafted." and, if there's a
+  reason, why (for example, a reviewer already raised it).
+- Codebase improvement candidates go in the doc-level section, tagged with
+  the PR number, not in the PR's details.
 
 ## 3. Already responded
 
@@ -219,28 +230,62 @@ back to the last review state; DISMISSED means a push wiped my verdict.
 
 ## Output shape
 
-This is the doc's layout (see **Roundup doc**). Headings are `##`/`###`,
-each PR brief is a `###`, and every suggested comment is a checklist item
-`- [ ]` so I can tick the ones to post.
+This is the doc's layout (see **Roundup doc**), all in one tab. The top is
+a checklist I can see all at once, then tick off a PR at a time in any order
+I choose. Everything I need to act on a PR, drafted comments included, sits
+in that PR's details section further down the same tab, one click away.
 
 ```
-## Needs my review (<n>)            ← part 1 briefs, effort ascending, then the table
-## Optional review, already approved (<n>)   ← one line each: #n · title · approved by <teammate> <when> · URL
-## Already responded (<n>)
-### Waiting on me (<n>)
-### Waiting on the author (<n>)
-### Approved, not merged (<n>)
-### Quiet / draft (<n>)
-## Codebase improvement candidates  ← deduped across all PRs, grouped lint / AGENTS.md / Greptile
+# PR review roundup <date>
+<as-of date chip> · <me>
+
+## At a glance
+
+<summary line>. Tick a PR off when you're done; **details** jumps to its comments.
+
+### Approve now, about 2 minutes each          ← effort 1–2, verdict approve, no blocker
+- [ ] **[#<n>](<url>)** <short title>: <one clause: why it's quick> · [details](#<n>-details)
+
+### Approve after <blocker>                     ← verdict approve, but CI is red or a
+- [ ] …                                           blocker must clear first; name it
+
+### Real review, about <time>                   ← effort ≥ 3, or verdict comment /
+- [ ] **[#<n>](<url>)** <short title>: <verdict>; <k> comments drafted · [details](#<n>-details)   request changes; hardest last
+
+### Waiting on me from earlier reviews          ← part 3 waiting-on-me:* buckets
+- [ ] **[#<n>](<url>)** <short title>: <what changed, e.g. "re-review requested Nov 30, 3 commits since"> · [details](#<n>-details)
+
+### FYI, nothing to do                          ← plain bullets, no checkboxes
+- [#<n>](<url>): optional, <teammate> approved      ← Optional review, already approved
+- [#<n>](<url>): waiting on <author> to <reply…>    ← waiting-on-author
+- [#<n>](<url>): you approved; <merge state>        ← approved-unmerged
+- [#<n>](<url>): quiet / back to draft              ← quiet, draft
+- #<n>: closed since the last run
+
+<one line: removed-from-reviewers count, skipped count>
+
+## Details
+### #<n> details                                ← Brief format; same order as the checklist
+
+## Codebase improvement candidates  ← deduped across all PRs, grouped lint / AGENTS.md / Greptile, (#n) tags
 ## Removed from reviewers           ← stale requests where $REVIEW_TEAM owns nothing (see §1)
 ## Skipped                          ← team-only requests, stale requests, drafts (counts + numbers)
 ```
 
-Open with one line: "<a> PRs need you, <b> optional (a teammate already
-approved), <c> waiting on you from earlier reviews, <d> waiting on others."
-In the doc, PR titles are Markdown links (bare URLs aren't clickable there)
-and the PR URL also appears as plain text under the heading. In chat, URLs
-are plain text on their own line.
+- Leave out any group that is empty, except **At a glance** itself.
+- Order the groups as shown, and the items within each group by effort,
+  lowest first.
+- The summary line is "<a> need you: <x> quick approves, <y> after a blocker,
+  <z> real reviews. <c> waiting on you from earlier reviews, <d> waiting on
+  others."
+- PRs that are waiting on me get a details section too. If I haven't asked
+  for a delta brief, it holds the quoted reply or the push summary, plus the
+  offer to brief the delta.
+- The heading text `## At a glance` and `#<n> details` must be exactly that,
+  because the links point at their anchors. Each details heading also links
+  to its PR.
+- In the doc, PR numbers are Markdown links (bare URLs aren't clickable
+  there). In chat, URLs are plain text on their own line.
 
 ## Roundup doc
 
@@ -260,7 +305,8 @@ to `~/pr-review-roundup/<YYYY-MM-DD-HHMM>.md`, print that path and the
 summary, and say the Claude Doc wasn't created.
 
 **Posting from the doc.** When I say "post the ticked comments" (or name a
-PR), read the doc back, collect every `- [x]` suggested comment, show me the
+PR), read the doc back, collect every `- [x]` suggested comment under
+**Details** (the checkboxes in **At a glance** only track my progress), show me the
 exact text and target per comment, and post only after I confirm, following
 **Posting an approved comment**. Edits I made to the comment text in the doc
 are the text to post. Afterwards append `· posted <url>` to that line in the
