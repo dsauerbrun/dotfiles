@@ -189,8 +189,10 @@ I read the first line and decide whether to go further.
 - Every file reference in the doc links to the code, with the short name and
   line as the link text, for example
   [`controlStatusesAllBus.ts` L26](https://github.com/VantaInc/obsidian/pull/236706/files#diff-6695…R26).
-  This covers the "look at" items, comment targets and prose; the comment
-  text itself stays exactly as I'd post it.
+  This covers the "look at" items, comment targets, prose and the drafted
+  comment text, which keeps its links when posted. Each reference gets its
+  own link: a file name, a symbol pointing at its definition, and every line
+  number, so "L187/L207" is two links.
   - A file the PR changes → its line in the PR diff:
     `https://github.com/<owner>/<repo>/pull/<n>/files#diff-<hash>R<a>-R<b>`,
     where `<hash>` is `printf %s "<full path>" | sha256sum`. Use `R` for
