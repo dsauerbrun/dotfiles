@@ -186,6 +186,19 @@ I read the first line and decide whether to go further.
 
 - The heading is a link to the PR whose text is exactly `#<n> details`,
   because the checklist links to its anchor `#<n>-details`.
+- Every file reference in the doc links to the code, with the short name and
+  line as the link text, for example
+  [`controlStatusesAllBus.ts` L26](https://github.com/VantaInc/obsidian/pull/236706/files#diff-6695…R26).
+  This covers the "look at" items, comment targets and prose; the comment
+  text itself stays exactly as I'd post it.
+  - A file the PR changes → its line in the PR diff:
+    `https://github.com/<owner>/<repo>/pull/<n>/files#diff-<hash>R<a>-R<b>`,
+    where `<hash>` is `printf %s "<full path>" | sha256sum`. Use `R` for
+    new-side lines, `L` for deleted ones, and drop `-R<b>` for a single line.
+  - A file the PR doesn't change → a permalink on the PR's base commit
+    (`gh pr view <n> --json baseRefOid`):
+    `https://github.com/<owner>/<repo>/blob/<base sha>/<path>#L<a>-L<b>`.
+  - A PR number → its PR URL.
 - Mechanical PR: no numbered list. Name the in-scope files and lines in the
   verdict paragraph, and say that nothing behavioral rode along.
 - Real change: at most 5 "look at" items, most important first, one line
