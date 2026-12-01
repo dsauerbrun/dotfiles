@@ -1,0 +1,19 @@
+ai-tooling/skills/pr-review-roundup/SKILL.md
+  s_a8e6303da44b80::t_1ac5ecaf9dae0b 189-201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "dc40017125a73041f1d3ac3d78cc72bbaf683389",
+  "prompts": {},
+  "sessions": {
+    "s_a8e6303da44b80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_a8e6303da44b80",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
