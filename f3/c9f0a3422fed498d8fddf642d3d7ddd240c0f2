@@ -1,0 +1,19 @@
+ai-tooling/AGENTS.md
+  s_f9ceb6186b0dfc::t_67c46ddbdba8fa 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "f3c9f0a3422fed498d8fddf642d3d7ddd240c0f2",
+  "prompts": {},
+  "sessions": {
+    "s_f9ceb6186b0dfc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_f9ceb6186b0dfc",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
