@@ -39,6 +39,7 @@ Repository-specific rules do not belong here — put those in the repo's own
 
 - In responses, always show complete URLs as plain text, not Markdown links with descriptive labels or inline code. I use Ghostty over SSH to Ona, so visible URLs let me Cmd-click them to open in my local browser rather than invoking the remote machine's URL opener. Put any description before the URL.
 - In text written for me to read (chat responses, summaries, relayed reports), spell out an acronym in full on its first use, with the acronym following in parentheses, for example "row access policy (RAP)". Later uses can be the acronym alone. Well-known identifiers, SQL keywords, and product names stay as written. This does not apply to documents I am authoring (RFCs, design docs, PR descriptions); follow the document's own style there.
+- Write self-documenting code: let clear names, types, and small functions carry the meaning. Reserve comments for code that is genuinely hard to reason about from reading it alone, such as a non-obvious constraint, trap, or algorithm. Don't add comments or doc strings that restate what a name, signature, or the next few lines already say, and leave a change's motivation to the PR description rather than the code.
 - Keep PR descriptions short and human readable: give the gist of what the PR does and why in a few sentences or bullets per section, and leave the in-depth explanation to the code. Keep every section the repo's PR template requires.
 
 <!-- Fill in. Examples:
