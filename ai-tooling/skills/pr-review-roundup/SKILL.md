@@ -28,7 +28,7 @@ Work-specific values are not in this file. Load them first:
 
 ```sh
 f=~/.config/agent-skills.env; [ -f "$f" ] && set -a && . "$f" && set +a
-for v in WORK_GITHUB_REPO WORK_REPO_DIR REVIEW_TEAM REVIEW_ROUNDUP_FOLDER_URL; do echo "$v=$(printenv "$v")"; done
+for v in WORK_GITHUB_REPO WORK_REPO_DIR REVIEW_TEAM; do echo "$v=$(printenv "$v")"; done
 echo "me=$(gh api user --jq .login)"
 ```
 
@@ -40,8 +40,6 @@ If one is empty, ask me for it and point to
   for reading surrounding code.
 - `$REVIEW_TEAM`: the GitHub team I review for, e.g. `@VantaInc/reporting`.
   Review briefs are scoped to files this team maintains.
-- `$REVIEW_ROUNDUP_FOLDER_URL`: the Claude Docs folder the roundup is
-  written into, `https://claude.ai/artifacts?folder=<id>`.
 - `SKILL_DIR=$HOME/dotfiles/ai-tooling/skills/pr-review-roundup`.
 - Team members, for the "already approved" check:
   `gh api orgs/${REVIEW_TEAM#@*/}/teams/${REVIEW_TEAM##*/}/members --paginate --jq '.[].login'`
@@ -230,7 +228,7 @@ back to the last review state; DISMISSED means a push wiped my verdict.
 
 ## Output shape
 
-This is the doc's layout (see **Roundup doc**), all in one tab. The top is
+This is one run's tab in the roundup doc (see **Roundup doc**). The top is
 a checklist I can see all at once, then tick off a PR at a time in any order
 I choose. Everything I need to act on a PR, drafted comments included, sits
 in that PR's details section further down the same tab, one click away.
@@ -289,14 +287,27 @@ in that PR's details section further down the same tab, one click away.
 
 ## Roundup doc
 
-When the agent has the Claude Docs tools (Claude Code): load the docs guide
-(`guide` with `topic.index` and `topic.editing`) before the first docs call,
-then create **one new doc per run** in `$REVIEW_ROUNDUP_FOLDER_URL`, named
-`PR review roundup <YYYY-MM-DD HH:MM> <tz>` in my local time. Don't reuse or
-edit an earlier run's doc. Write the whole **Output shape** into it, then
-`open` it with the Artifact tool.
+When the agent has the Claude Docs tools (Claude Code), every run writes to
+one standing doc, **PR review roundup**:
+https://claude.ai/artifact/NAxAzhuhe4fXxjBoKWfdjv (doc id
+`ab739b60-ac76-4da2-a452-ff2fa72f0549`). Each run adds **one new tab** to it.
+Don't create a new doc, and don't edit an earlier run's tab.
 
-In chat, report only: the one-line summary, the doc URL as plain text, the
+1. Load the docs guide (`guide` with `topic.index`, `topic.editing` and
+   `topic.tabs`) before the first docs call.
+2. Name the tab `<YYYY-MM-DD HH:MM> <tz>`, the run's start time in my local
+   time, and give it an `order` that puts the newest tab first:
+   `printf 'r%010d' $((9999999999 - $(date +%s)))`. Tab orders compare as
+   strings, so a later run gets a smaller value.
+3. Create the tab first, holding the title, the byline and one `pending` block
+   per **Output shape** section (ex.1 in `topic.tabs`, with the tab's
+   `birthName` free of `/`). Give me its link,
+   `https://claude.ai/artifact/NAxAzhuhe4fXxjBoKWfdjv#<tab id>`, in one short
+   line, then fill one section per call.
+4. Docs folders can't be set from any tool, so don't try to file the doc and
+   don't report that as a failure.
+
+In chat, report only: the one-line summary, the new tab's URL as plain text, the
 three most urgent items, and anything that failed or was skipped. Keep the
 full briefs in the doc.
 
@@ -305,7 +316,8 @@ to `~/pr-review-roundup/<YYYY-MM-DD-HHMM>.md`, print that path and the
 summary, and say the Claude Doc wasn't created.
 
 **Posting from the doc.** When I say "post the ticked comments" (or name a
-PR), read the doc back, collect every `- [x]` suggested comment under
+PR), read that run's tab back (the newest unless I name one), collect every
+`- [x]` suggested comment under
 **Details** (the checkboxes in **At a glance** only track my progress), show me the
 exact text and target per comment, and post only after I confirm, following
 **Posting an approved comment**. Edits I made to the comment text in the doc
