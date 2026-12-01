@@ -1,0 +1,21 @@
+ai-tooling/skills/README.md
+  s_98152c6b095f15::t_b81cd10ca718f0 9
+ai-tooling/skills/pr-review-roundup/SKILL.md
+  s_98152c6b095f15::t_3172db838117dc 31,231,290-310,319-320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.9",
+  "base_commit_sha": "571a088cc6524c9a82fc8e518c03b1a14c02fea2",
+  "prompts": {},
+  "sessions": {
+    "s_98152c6b095f15": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_98152c6b095f15",
+        "model": "unknown"
+      },
+      "human_author": "Daniel Sauerbrun <daniel.sauerbrun@vanta.com>"
+    }
+  }
+}
