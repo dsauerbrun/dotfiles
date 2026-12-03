@@ -193,10 +193,20 @@ I read the first line and decide whether to go further.
   comment text, which keeps its links when posted. Each reference gets its
   own link: a file name, a symbol pointing at its definition, and every line
   number, so "L187/L207" is two links.
-  - A file the PR changes → its line in the PR diff:
+  - Lines the PR diff shows → their place in the PR diff:
     `https://github.com/<owner>/<repo>/pull/<n>/files#diff-<hash>R<a>-R<b>`,
     where `<hash>` is `printf %s "<full path>" | sha256sum`. Use `R` for
     new-side lines, `L` for deleted ones, and drop `-R<b>` for a single line.
+    The diff shows only the lines inside a hunk, changed or context, so check
+    the range against the hunk headers
+    (`gh pr diff <n> | awk '/^diff --git/{f=$4} /^@@/{print f, $0}'`):
+    every line from `<a>` to `<b>` must fall inside one `+<start>,<count>` hunk.
+  - Lines the diff hides, in a changed file → a permalink on the PR's head
+    commit (`gh pr view <n> --json headRefOid`), whose line numbers match the
+    new side:
+    `https://github.com/<owner>/<repo>/blob/<head sha>/<path>#L<a>-L<b>`.
+    Never link a diff anchor for these: GitHub opens the diff with them
+    collapsed, so the reader lands on nothing.
   - A file the PR doesn't change → a permalink on the PR's base commit
     (`gh pr view <n> --json baseRefOid`):
     `https://github.com/<owner>/<repo>/blob/<base sha>/<path>#L<a>-L<b>`.
