@@ -96,6 +96,9 @@ recently_not_rex() {
     '$1 == e && now - $2 < ttl { found = 1 } END { exit !found }' "$not_rex_file"
 }
 
+# This Mac's own Rex server can be on the tailnet too; never add it as a remote host.
+local_host_id="$(rex --autostart=false --timeout "$probe_timeout" whoami --json 2>/dev/null | jq -r '.host_id // empty' || true)"
+
 # Probe online devices that are neither managed nor known not to be Rex, in parallel.
 probe_index=0
 while IFS=$'\t' read -r label endpoint online; do
@@ -105,9 +108,11 @@ while IFS=$'\t' read -r label endpoint online; do
   probe_index=$((probe_index + 1))
   (
     probe_error="$work_dir/probe-error.$probe_index"
-    if rex -S "$endpoint" --autostart=false --timeout "$probe_timeout" whoami --json 2>"$probe_error" |
-      jq -e '.rex_version' >/dev/null 2>&1; then
-      printf '%s\t%s\n' "$label" "$endpoint" >"$work_dir/rex.$probe_index"
+    if whoami="$(rex -S "$endpoint" --autostart=false --timeout "$probe_timeout" whoami --json 2>"$probe_error")" &&
+      jq -e '.rex_version' >/dev/null 2>&1 <<<"$whoami"; then
+      if [ -z "$local_host_id" ] || [ "$(jq -r '.host_id // empty' <<<"$whoami")" != "$local_host_id" ]; then
+        printf '%s\t%s\n' "$label" "$endpoint" >"$work_dir/rex.$probe_index"
+      fi
     # Cache only answers that prove the device isn't Rex: an HTTP error from a
     # non-Rex server, or nothing listening. A timeout or TLS failure can be a
     # new Rex node still waiting for its HTTPS certificate, so probe it again.

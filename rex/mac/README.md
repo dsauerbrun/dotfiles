@@ -148,7 +148,8 @@ sync-ona-hosts.sh [--dry-run] [--prune-offline] [--status-file FILE]
    devices are never contacted.
 2. **Probe.** For each online candidate that is not already managed or cached
    as not-Rex, run `rex -S https://<device> whoami --json` in parallel. A
-   device is a Rex server when that succeeds, whatever it is named.
+   device is a Rex server when that succeeds, whatever it is named. This
+   Mac's own Rex server, recognised by its `host_id`, is skipped.
 3. **Add.** Add each new Rex server as a host, with the `server` icon,
    labelled with the device's tailnet name.
 4. **Remove.** Remove a managed host when its device has left the tailnet, or
