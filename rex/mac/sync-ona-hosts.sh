@@ -1,10 +1,11 @@
 #!/bin/bash
-# Runs on the Mac. Mirrors the Rex servers that rex-setup.sh puts on the tailnet
-# (<owner>-<ona env>-rex) into `rex hosts`, so new Ona workspaces show up in the
-# Rex client without File > Add Remote Host.
+# Runs on the Mac. Finds the Rex servers among your own tailnet devices and
+# mirrors them into `rex hosts`, so new workspaces show up in the Rex client
+# without File > Add Remote Host. A device counts as a Rex server when
+# `rex whoami` succeeds against https://<device>, whatever the device is named.
 #
-# A host is managed by this script when its only endpoint is
-# https://<owner>-*-rex*.<tailnet>; other hosts are never touched.
+# Only hosts this script added (listed in its state file) are ever changed or
+# removed. Written for the macOS system bash 3.2: no associative arrays.
 set -euo pipefail
 
 usage() {
@@ -12,13 +13,15 @@ usage() {
 Usage: sync-ona-hosts.sh [--dry-run] [--prune-offline] [--status-file FILE]
 
   --dry-run         print the rex hosts commands instead of running them
-  --prune-offline   also remove hosts whose node is on the tailnet but offline
-                    (stopped Ona workspaces); by default only nodes that left
-                    the tailnet are removed
+  --prune-offline   also remove hosts whose device is on the tailnet but offline
+                    (stopped workspaces); by default only devices that left the
+                    tailnet are removed
   --status-file     read `tailscale status --json` output from FILE
 
-REX_ONA_OWNER overrides the node-name prefix (default: first initial + last
-name from your Tailscale login, e.g. dsauerbrun).
+Labels are the device's tailnet name, with a leading "<owner>-" and a trailing
+"-rex" or "-rex-N" trimmed when present, so dsauerbrun-daily-worker-rex
+becomes daily-worker. REX_ONA_OWNER overrides the owner (default: first
+initial + last name from your Tailscale login, e.g. dsauerbrun).
 EOF
 }
 
@@ -43,6 +46,17 @@ for tool in jq rex; do
   command -v "$tool" >/dev/null || { echo "sync-ona-hosts: $tool not found" >&2; exit 1; }
 done
 
+state_dir="${REX_SYNC_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/rex-sync-ona-hosts}"
+managed_file="$state_dir/managed.tsv"   # label <TAB> endpoint
+not_rex_file="$state_dir/not-rex.tsv"   # endpoint <TAB> epoch of last failed probe
+not_rex_ttl_seconds=$((24 * 60 * 60))
+probe_timeout="${REX_SYNC_PROBE_TIMEOUT:-5s}"
+mkdir -p "$state_dir"
+touch "$managed_file" "$not_rex_file"
+
+work_dir="$(mktemp -d)"
+trap 'rm -rf "$work_dir"' EXIT
+
 tailscale_status() {
   if [ -n "$status_file" ]; then
     cat "$status_file"
@@ -61,72 +75,105 @@ run() {
   fi
 }
 
-status_json="$(tailscale_status)"
+lower() { tr '[:upper:]' '[:lower:]' <<<"$1"; }
 
+status_json="$(tailscale_status)"
 if [ "$(jq -r '.BackendState' <<<"$status_json")" != "Running" ]; then
   echo "sync-ona-hosts: Tailscale is not running on this Mac, skipping" >&2
   exit 0
 fi
 
-# Matches default_hostname in rex-setup.sh: first.last@ -> flast.
 owner="${REX_ONA_OWNER:-$(jq -r '
   (.User[(.Self.UserID | tostring)].LoginName // "") | split("@")[0]
   | if test("\\.") then (.[0:1] + (split(".") | last)) else . end
   | ascii_downcase' <<<"$status_json")}"
-[ -n "$owner" ] || { echo "sync-ona-hosts: could not determine owner" >&2; exit 1; }
 
-# One line per Rex node I own: label, https endpoint, online.
-# Tailscale appends -N when a name collides, so <owner>-<env>-rex-2 is accepted.
-peers="$(jq -r --arg owner "$owner" '
+# label <TAB> endpoint <TAB> online, for every other device you own.
+jq -r --arg owner "$owner" '
   .Self.UserID as $me
   | .Peer // {} | to_entries[] | .value
-  | select(.UserID == $me)
+  | select(.UserID == $me and (.DNSName // "") != "")
   | (.DNSName | rtrimstr(".")) as $dns
-  | ($dns | split(".")[0]) as $node
-  | ($node | capture("^\($owner)-(?<env>.+)-rex(-[0-9]+)?$")) as $m
-  | [$m.env, "https://\($dns)", (.Online | tostring)] | @tsv
-' <<<"$status_json")"
+  | ($dns | split(".")[0]
+     | if $owner != "" then ltrimstr("\($owner)-") else . end
+     | sub("-rex(-[0-9]+)?$"; "")) as $label
+  | [$label, "https://\($dns)", (.Online | tostring)] | @tsv
+' <<<"$status_json" >"$work_dir/devices.tsv"
+
+is_managed_endpoint() { awk -F'\t' -v e="$1" '$2 == e { found = 1 } END { exit !found }' "$managed_file"; }
+
+recently_not_rex() {
+  awk -F'\t' -v e="$1" -v now="$(date +%s)" -v ttl="$not_rex_ttl_seconds" \
+    '$1 == e && now - $2 < ttl { found = 1 } END { exit !found }' "$not_rex_file"
+}
+
+# Probe online devices that are neither managed nor known not to be Rex, in parallel.
+probe_index=0
+while IFS=$'\t' read -r label endpoint online; do
+  [ "$online" = "true" ] || continue
+  is_managed_endpoint "$endpoint" && continue
+  recently_not_rex "$endpoint" && continue
+  probe_index=$((probe_index + 1))
+  (
+    if rex -S "$endpoint" --autostart=false --timeout "$probe_timeout" whoami --json 2>/dev/null |
+      jq -e '.rex_version' >/dev/null 2>&1; then
+      printf '%s\t%s\n' "$label" "$endpoint" >"$work_dir/rex.$probe_index"
+    else
+      printf '%s\t%s\n' "$endpoint" "$(date +%s)" >"$work_dir/not-rex.$probe_index"
+    fi
+  ) &
+done <"$work_dir/devices.tsv"
+wait
+
+cat "$work_dir"/rex.* 2>/dev/null >"$work_dir/new-rex.tsv" || true
+if ls "$work_dir"/not-rex.* >/dev/null 2>&1; then
+  awk -F'\t' -v now="$(date +%s)" -v ttl="$not_rex_ttl_seconds" 'now - $2 < ttl' "$not_rex_file" \
+    | cat - "$work_dir"/not-rex.* | sort -u -t$'\t' -k1,1 >"$work_dir/not-rex.next"
+  $dry_run || mv "$work_dir/not-rex.next" "$not_rex_file"
+fi
 
 hosts_json="$(rex hosts list --json)"
-tailnet_suffix="$(jq -r '.MagicDNSSuffix' <<<"$status_json")"
 
-managed="$(jq -r --arg owner "$owner" --arg suffix "$tailnet_suffix" '
-  .hosts[].host
-  | select((.endpoints | length) == 1)
-  | select(.endpoints[0] | test("^https://\($owner)-.+-rex(-[0-9]+)?\\.\($suffix | gsub("\\."; "\\."))$"))
-  | [.label, .endpoints[0]] | @tsv
-' <<<"$hosts_json")"
-
-label_in_use() {
-  jq -e --arg label "$1" \
-    'any(.hosts[].host; (.label | ascii_downcase) == ($label | ascii_downcase))' \
-    <<<"$hosts_json" >/dev/null
+host_endpoints_for() {
+  jq -r --arg label "$(lower "$1")" \
+    '.hosts[].host | select((.label | ascii_downcase) == $label) | .endpoints | join(" ")' \
+    <<<"$hosts_json"
 }
 
-managed_endpoint_for() {
-  awk -F'\t' -v l="$1" 'tolower($1) == tolower(l) { print $2 }' <<<"$managed"
+record_managed() {
+  $dry_run && return
+  printf '%s\t%s\n' "$1" "$2" >>"$managed_file"
 }
 
-wanted_labels=""
-while IFS=$'\t' read -r label endpoint online; do
+while IFS=$'\t' read -r label endpoint; do
   [ -n "$label" ] || continue
-  if [ "$online" != "true" ] && $prune_offline; then
-    continue
-  fi
-  wanted_labels+="$(tr "[:upper:]" "[:lower:]" <<<"$label")"$'\n'
-  current="$(managed_endpoint_for "$label")"
-  if [ "$current" = "$endpoint" ]; then
-    continue
-  elif [ -n "$current" ]; then
-    run rex hosts edit "$label" --endpoint "$endpoint"
-  elif label_in_use "$label"; then
-    echo "sync-ona-hosts: a host you added by hand is already called $label, skipping $endpoint" >&2
-  else
+  existing="$(host_endpoints_for "$label")"
+  if [ -z "$existing" ]; then
     run rex hosts add "$label" "$endpoint" --icon server
+    record_managed "$label" "$endpoint"
+  elif [ "$existing" = "$endpoint" ]; then
+    record_managed "$label" "$endpoint"
+  else
+    echo "sync-ona-hosts: a host called $label already exists at $existing, skipping $endpoint" >&2
   fi
-done <<<"$peers"
+done <"$work_dir/new-rex.tsv"
+hosts_json="$(rex hosts list --json)"
 
-while IFS=$'\t' read -r label _endpoint; do
+device_state() {
+  awk -F'\t' -v e="$1" '$2 == e { print ($3 == "true" ? "online" : "offline"); found = 1 }
+    END { if (!found) print "gone" }' "$work_dir/devices.tsv"
+}
+
+: >"$work_dir/managed.next"
+while IFS=$'\t' read -r label endpoint; do
   [ -n "$label" ] || continue
-  grep -qxF "$(tr "[:upper:]" "[:lower:]" <<<"$label")" <<<"$wanted_labels" || run rex hosts remove "$label"
-done <<<"$managed"
+  state="$(device_state "$endpoint")"
+  if [ -z "$(host_endpoints_for "$label")" ] && ! $dry_run; then
+    continue
+  elif [ "$state" = "gone" ] || { [ "$state" = "offline" ] && $prune_offline; }; then
+    run rex hosts remove "$label"
+  else
+    printf '%s\t%s\n' "$label" "$endpoint" >>"$work_dir/managed.next"
+  fi
+done < <(sort -u "$managed_file")
+$dry_run || mv "$work_dir/managed.next" "$managed_file"
