@@ -161,7 +161,9 @@ Both files live in the state directory.
 
 - `managed.tsv` lists the hosts this script added (`label`, `endpoint`). Only
   these are ever removed, so hosts you add by hand are left alone. A host you
-  already had with the same label and endpoint is adopted.
+  already had with the same label and endpoint is adopted. A server you already
+  have under another label, such as one added in the Rex app, is skipped; the
+  endpoint is compared without its `https://`.
 - `not-rex.tsv` caches devices that answered but are not Rex, for 24 hours. A
   device is cached only on a definite answer: an HTTP error from another
   server, or a refused connection. A timeout or TLS failure is probed again on
@@ -179,6 +181,7 @@ Delete either file to start over; the next run rebuilds it.
 | A device is deleted from the tailnet | The host is removed, then added again if the node signs back in. |
 | The Mac's own Tailscale session is down | The run changes nothing. |
 | A host you added by hand has the same label | That host is kept, and the discovered server is skipped with a warning. |
+| A host you added by hand points at the same server under another label | That host is kept, and the discovered server is skipped. |
 
 ### Limits
 

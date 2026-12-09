@@ -138,6 +138,13 @@ host_endpoints_for() {
     <<<"$hosts_json"
 }
 
+# The Rex app stores endpoints without the scheme, so compare them without it.
+host_label_at_endpoint() {
+  jq -r --arg e "${1#https://}" \
+    'first(.hosts[].host | select(any(.endpoints[]; ltrimstr("https://") == $e)) | .label) // empty' \
+    <<<"$hosts_json"
+}
+
 record_managed() {
   $dry_run && return
   printf '%s\t%s\n' "$1" "$2" >>"$managed_file"
@@ -146,7 +153,10 @@ record_managed() {
 while IFS=$'\t' read -r label endpoint; do
   [ -n "$label" ] || continue
   existing="$(host_endpoints_for "$label")"
-  if [ -z "$existing" ]; then
+  listed_as="$(host_label_at_endpoint "$endpoint")"
+  if [ -n "$listed_as" ] && [ "$(lower "$listed_as")" != "$(lower "$label")" ]; then
+    continue
+  elif [ -z "$existing" ]; then
     run rex hosts add "$label" "$endpoint" --icon server
     record_managed "$label" "$endpoint"
   elif [ "$existing" = "$endpoint" ]; then
