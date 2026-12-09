@@ -115,10 +115,14 @@ while IFS=$'\t' read -r label endpoint online; do
   recently_not_rex "$endpoint" && continue
   probe_index=$((probe_index + 1))
   (
-    if rex -S "$endpoint" --autostart=false --timeout "$probe_timeout" whoami --json 2>/dev/null |
+    probe_error="$work_dir/probe-error.$probe_index"
+    if rex -S "$endpoint" --autostart=false --timeout "$probe_timeout" whoami --json 2>"$probe_error" |
       jq -e '.rex_version' >/dev/null 2>&1; then
       printf '%s\t%s\n' "$label" "$endpoint" >"$work_dir/rex.$probe_index"
-    else
+    # Cache only answers that prove the device isn't Rex: an HTTP error from a
+    # non-Rex server, or nothing listening. A timeout or TLS failure can be a
+    # new Rex node still waiting for its HTTPS certificate, so probe it again.
+    elif grep -qE 'server returned [0-9]{3}|connection refused' "$probe_error"; then
       printf '%s\t%s\n' "$endpoint" "$(date +%s)" >"$work_dir/not-rex.$probe_index"
     fi
   ) &
