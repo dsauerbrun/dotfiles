@@ -138,7 +138,6 @@ sync-ona-hosts.sh [--dry-run] [--prune-offline] [--status-file FILE]
 
 | Environment variable | Default | Effect |
 | --- | --- | --- |
-| `REX_ONA_OWNER` | First initial + last name from your Tailscale login, e.g. `dsauerbrun` | Prefix trimmed from labels. |
 | `REX_SYNC_PROBE_TIMEOUT` | `5s` | Time each probe may take. |
 | `REX_SYNC_STATE_DIR` | `${XDG_STATE_HOME:-~/.local/state}/rex-sync-ona-hosts` | Where the state files live. |
 
@@ -150,10 +149,8 @@ sync-ona-hosts.sh [--dry-run] [--prune-offline] [--status-file FILE]
 2. **Probe.** For each online candidate that is not already managed or cached
    as not-Rex, run `rex -S https://<device> whoami --json` in parallel. A
    device is a Rex server when that succeeds, whatever it is named.
-3. **Add.** Add each new Rex server as a host, with the `server` icon. The
-   label is the device's tailnet name with a leading `<owner>-` and a trailing
-   `-rex` or `-rex-N` trimmed when present, so `dsauerbrun-daily-worker-rex`
-   becomes `daily-worker`.
+3. **Add.** Add each new Rex server as a host, with the `server` icon,
+   labelled with the device's tailnet name.
 4. **Remove.** Remove a managed host when its device has left the tailnet, or
    is offline and `--prune-offline` was given.
 

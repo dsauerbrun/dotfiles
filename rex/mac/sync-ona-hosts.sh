@@ -18,10 +18,7 @@ Usage: sync-ona-hosts.sh [--dry-run] [--prune-offline] [--status-file FILE]
                     tailnet are removed
   --status-file     read `tailscale status --json` output from FILE
 
-Labels are the device's tailnet name, with a leading "<owner>-" and a trailing
-"-rex" or "-rex-N" trimmed when present, so dsauerbrun-daily-worker-rex
-becomes daily-worker. REX_ONA_OWNER overrides the owner (default: first
-initial + last name from your Tailscale login, e.g. dsauerbrun).
+Each host is labelled with its device's tailnet name.
 EOF
 }
 
@@ -83,21 +80,13 @@ if [ "$(jq -r '.BackendState' <<<"$status_json")" != "Running" ]; then
   exit 0
 fi
 
-owner="${REX_ONA_OWNER:-$(jq -r '
-  (.User[(.Self.UserID | tostring)].LoginName // "") | split("@")[0]
-  | if test("\\.") then (.[0:1] + (split(".") | last)) else . end
-  | ascii_downcase' <<<"$status_json")}"
-
 # label <TAB> endpoint <TAB> online, for every other device you own.
-jq -r --arg owner "$owner" '
+jq -r '
   .Self.UserID as $me
   | .Peer // {} | to_entries[] | .value
   | select(.UserID == $me and (.DNSName // "") != "")
   | (.DNSName | rtrimstr(".")) as $dns
-  | ($dns | split(".")[0]
-     | if $owner != "" then ltrimstr("\($owner)-") else . end
-     | sub("-rex(-[0-9]+)?$"; "")) as $label
-  | [$label, "https://\($dns)", (.Online | tostring)] | @tsv
+  | [($dns | split(".")[0]), "https://\($dns)", (.Online | tostring)] | @tsv
 ' <<<"$status_json" >"$work_dir/devices.tsv"
 
 is_managed_endpoint() { awk -F'\t' -v e="$1" '$2 == e { found = 1 } END { exit !found }' "$managed_file"; }
