@@ -50,6 +50,7 @@ Repository-specific rules do not belong here — put those in the repo's own
 ## Workflow
 
 - Use the Jira ACLI (`acli jira`) for Jira tasks. Check CLI availability and authentication before assuming Jira access is unavailable through the connected tools.
+- In `VantaInc/obsidian`, when a draft PR is ready for agentic review (the change is complete, pushed, and its description is published), add the `ready-for-greptile-review` label so Greptile reviews it while it is still a draft: `gh api repos/VantaInc/obsidian/issues/<number>/labels -f "labels[]=ready-for-greptile-review"`. Don't add it to a PR that is still being reworked, and leave marking the PR ready for human review to me.
 
 ### Glean MCP
 
