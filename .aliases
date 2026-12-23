@@ -32,3 +32,6 @@ alias test="make unit-test"
 # rex
 alias rex-status="rex server status"
 alias rex-retry-cert="rex server tailscale off && rex server tailscale on"
+
+# ona
+alias vsc="ona environment open --editor vscode"
