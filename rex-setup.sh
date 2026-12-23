@@ -54,6 +54,11 @@ rex skill setup --agent claude --agent codex --agent opencode --agent pi
 mkdir -p "$HOME/.config/rex"
 ln -sfn "$(dirname "$(readlink -f "$0")")/rex/init.lua" "$HOME/.config/rex/init.lua"
 
+# No desktop here, so URL openers such as "ona environment open" go through the
+# Rex app and open on the Mac.
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$(dirname "$(readlink -f "$0")")/rex/bin/xdg-open" "$HOME/.local/bin/xdg-open"
+
 # Ona containers have no systemd, so run a detached user server instead of the
 # packaged rex.service. Start is a no-op when a server is already running, and
 # its flags only apply to a server it launches itself, so reload the config in

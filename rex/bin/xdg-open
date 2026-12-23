@@ -1,0 +1,22 @@
+#!/bin/bash
+# Ona containers have no desktop, so hand URLs to the Rex app on the Mac, which
+# opens them with the local handler: vscode:// deep links from
+# "ona environment open" launch local VS Code, https:// links the browser.
+# Set REX_CLIENT to pick a client when more than one Rex app is connected.
+set -euo pipefail
+
+if [ "$#" -ne 1 ]; then
+  echo "usage: xdg-open URL" >&2
+  exit 1
+fi
+
+target="$1"
+case "$target" in
+  *://*) url="$target" ;;
+  *) url="file://$(readlink -f "$target")" ;;
+esac
+
+if ! rex do --autostart=false client.url.open url="$url" >/dev/null; then
+  echo "xdg-open: no Rex app took the URL; open it yourself: $url" >&2
+  exit 1
+fi
