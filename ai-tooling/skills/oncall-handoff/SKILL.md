@@ -1,6 +1,6 @@
 ---
 name: oncall-handoff
-description: Prepare my on-call handoff at the end of a shift. Round up the team's Datadog alerts for the shift, grouped by cause, as a draft entry in the on-call log notebook's template with links to every monitor, Slack thread, PR and incident. Review the on-call dashboard for what to focus on, pick two interesting LangSmith traces from the agent query queue to review, and file Jira tasks for traces I mark unsound. Use when I say I'm handing off on-call, ask for an on-call roundup or shift summary, or invoke oncall-handoff.
+description: Prepare my on-call handoff at the end of a shift. Round up the team's Datadog alerts and the #eng-app-performance-alerts threads that tag @reporting-oncall for the shift, grouped by cause, as a draft entry in the on-call log notebook's template with links to every monitor, Slack thread, PR and incident. Review the on-call dashboard for what to focus on, pick two interesting LangSmith traces from the agent query queue to review, and file Jira tasks for traces I mark unsound. Use when I say I'm handing off on-call, ask for an on-call roundup or shift summary, or invoke oncall-handoff.
 ---
 
 # On-call handoff
@@ -22,6 +22,9 @@ specific write.
 - On-call log notebook: https://app.datadoghq.com/notebook/15250545 (ID `15250545`)
 - On-call dashboard: https://app.datadoghq.com/dashboard/vng-4gi-itj (ID `vng-4gi-itj`)
 - Alerts channel: #reporting-alerts (Slack channel ID `C0AVDHK3KD5`)
+- Shared performance channel: #eng-app-performance-alerts (Slack channel ID
+  `C06AZH0S8DA`). Other teams page us there by tagging the
+  `@reporting-oncall` user group (ID `S0B59F1F9S8`).
 - LangSmith org `48d5f062-4d9f-4a5a-97b3-969da929d3f4`, custom app
   `eb9c8278-ffed-4b2e-8274-b9b7cc0b9ec3`
 - LangSmith "[Reporting] Query Reporting" queue:
@@ -75,8 +78,21 @@ pup events search --query "source:alert team:reporting -status:ok" \
   - Read #reporting-alerts with `slack_read_channel` on `C0AVDHK3KD5`,
     oldest = shift start. Read every thread that has replies. Humans say there
     what was real and what the fix was.
+  - Find every thread in #eng-app-performance-alerts that tags
+    `@reporting-oncall`. The tag usually sits in a reply, not the alert
+    itself, so search rather than skim the channel:
+    `slack_search_public` with keywords `["reporting-oncall"]`, filters
+    `in:<#C06AZH0S8DA> after:<day before shift start>`, `include_bots: true`.
+    Keep results whose timestamp falls in the shift, then read each whole
+    thread with `slack_read_thread` on its `thread_ts`. Also re-check threads
+    tagged in earlier shifts that are still unresolved in the notebook's last
+    entry. For each thread, note who asked, what they asked, whether we
+    answered and the outcome. Fold it into the matching cause group, or give
+    it its own group when no reporting monitor fired.
   - Search Slack for the error text and `incident` to find INC channels and
     their resolution. Search GitHub for the fix or revert PR.
+- An `@reporting-oncall` thread with no reply from our team, or an open
+  question, goes under **Still open** with its permalink.
 - Classify each group as real (with cause and fix), noise (and why), or
   unexplained. Never guess a cause. Say "unexplained" and what you checked.
 - Also list monitors currently not OK:
@@ -201,6 +217,8 @@ entry byte for byte, and show me the diff before saving.
 
 End with:
 - the number of alerts by group
+- the `@reporting-oncall` threads in #eng-app-performance-alerts, flagging any
+  still waiting on us
 - the top two or three dashboard focus items
 - the two trace picks
 - the reminders: send the picks to the review queue, and post the notebook
